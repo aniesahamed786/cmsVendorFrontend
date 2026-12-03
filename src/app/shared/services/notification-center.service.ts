@@ -27,6 +27,21 @@ export interface VendorNotification {
   ticketId: string;
 }
 
+export interface NotificationTarget {
+  labelKey: string;
+  /** SVG path (mask-rendered, like the sidenav) or a `pi pi-*` class. */
+  icon: string;
+  route?: string[];
+  url?: string;
+}
+
+// ponytail: mirrors the sidenav's menu icons; move both to one shared nav list if a third copy appears.
+const PAGE_ICON = {
+  messaging: 'assets/svg/Navbar/ic-msgcenter.svg',
+  requests: 'assets/svg/Navbar/ic-requests.svg',
+  offers: 'assets/svg/Navbar/ic-offer.svg',
+};
+
 @Injectable({ providedIn: 'root' })
 export class NotificationCenterService {
   private readonly http = inject(HttpClient);
@@ -121,21 +136,20 @@ export class NotificationCenterService {
   }
 
   /**
-   * Where a row leads, and the `notifications.goTo.*` key naming it. `open()` and the row's
-   * "View in …" hint both read this, so the label can't promise a page the click doesn't open.
+   * Where a row leads, the `notifications.goTo.*` key naming it, and that page's sidenav icon.
+   * `open()` and the row's "View in …" hint both read this, so the label can't promise a page
+   * the click doesn't open.
    */
-  target(
-    notification: VendorNotification,
-  ): { labelKey: string; route?: string[]; url?: string } | null {
+  target(notification: VendorNotification): NotificationTarget | null {
     const ticketId =
       notification.ticketId ||
       (notification.type === 'MESSAGE' ? notification.actionValue : '');
     if (ticketId) {
-      return { labelKey: 'notifications.goTo.messagingCenter', route: ['/messaging-center', ticketId] };
+      return { labelKey: 'notifications.goTo.messagingCenter', icon: PAGE_ICON.messaging, route: ['/messaging-center', ticketId] };
     }
 
     if (notification.type === 'MESSAGE') {
-      return { labelKey: 'notifications.goTo.messagingCenter', route: ['/messaging-center'] };
+      return { labelKey: 'notifications.goTo.messagingCenter', icon: PAGE_ICON.messaging, route: ['/messaging-center'] };
     }
 
     const isRequestAction = this.isRequestNotification(notification);
@@ -146,11 +160,11 @@ export class NotificationCenterService {
         : '');
 
     if (requestId) {
-      return { labelKey: 'notifications.goTo.requestCenter', route: ['/request-center', requestId] };
+      return { labelKey: 'notifications.goTo.requestCenter', icon: PAGE_ICON.requests, route: ['/request-center', requestId] };
     }
 
     if (isRequestAction) {
-      return { labelKey: 'notifications.goTo.requestCenter', route: ['/request-center'] };
+      return { labelKey: 'notifications.goTo.requestCenter', icon: PAGE_ICON.requests, route: ['/request-center'] };
     }
 
     const offerId =
@@ -158,13 +172,13 @@ export class NotificationCenterService {
       (notification.actionType === 'Open Specific Offer' ? notification.actionValue : '');
 
     if (offerId) {
-      return { labelKey: 'notifications.goTo.offer', route: ['/offers', offerId] };
+      return { labelKey: 'notifications.goTo.offer', icon: PAGE_ICON.offers, route: ['/offers', offerId] };
     }
 
     if (notification.actionType === 'Open External link' && notification.actionValue) {
       const externalUrl = this.normalizeExternalUrl(notification.actionValue);
       if (externalUrl) {
-        return { labelKey: 'notifications.goTo.externalLink', url: externalUrl };
+        return { labelKey: 'notifications.goTo.externalLink', icon: 'pi pi-external-link', url: externalUrl };
       }
     }
 

@@ -165,7 +165,6 @@
   width: 2.5rem;
   height: 2.5rem;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--app-surface) 84%, var(--app-border) 16%);
   color: var(--app-muted);
   overflow: hidden;
 }
@@ -174,6 +173,29 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.notif-icon .pi {
+  font-size: 1.125rem;
+}
+
+/* Same mask technique as .sidenav-icon, so the SVG follows the tile's text colour. */
+.notif-glyph {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+}
+
+/* A routed icon takes the brand colour: it is the page you will land on. */
+.notif-icon--page {
+  color: var(--app-primary);
+}
+
+:host-context(.dark-mode) .notif-icon--page {
+  color: color-mix(in srgb, var(--app-primary) 45%, #ffffff);
 }
 
 .notif-content {
@@ -242,6 +264,103 @@
 
 .notif-empty p {
   margin: 0;
+}
+
+/* --- Notification details dialog ----------------------------------------- */
+
+.notif-details__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.notif-details__icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.notif-details__icon .pi {
+  font-size: 1.375rem;
+}
+
+.notif-details__icon .notif-glyph {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.notif-details__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.notif-details__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}
+
+.notif-details__time {
+  font-size: 0.8125rem;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-details__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Admin images come in any shape — contain, never crop. */
+.notif-details__image {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--app-surface) 84%, var(--app-border) 16%);
+}
+
+.notif-details__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--app-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* p-dialog parts are PrimeNG's DOM, so ::ng-deep (scope rule 2). */
+::ng-deep .p-dialog.notif-details .p-dialog-header,
+::ng-deep .p-dialog.notif-details .p-dialog-content,
+::ng-deep .p-dialog.notif-details .p-dialog-footer {
+  background: var(--app-surface) !important;
+  color: var(--app-text);
+}
+
+::ng-deep .p-dialog.notif-details .p-dialog-header {
+  align-items: flex-start;
+  border-bottom: 1px solid var(--app-border);
+}
+
+::ng-deep .p-dialog.notif-details .p-dialog-content {
+  padding-top: 1.25rem;
+}
+
+::ng-deep .p-dialog.notif-details .p-dialog-footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--app-border);
+  padding-top: 1rem;
+}
+
+/* No route → no footer; Angular leaves only comment nodes, which :empty ignores. */
+::ng-deep .p-dialog.notif-details .p-dialog-footer:empty {
+  display: none;
 }
 
 .profile-menu {

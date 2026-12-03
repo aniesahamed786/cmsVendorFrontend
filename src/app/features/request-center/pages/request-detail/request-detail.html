@@ -310,6 +310,18 @@
       </section>
       } @else {
 
+      @if (isRenewal()) {
+      <section class="request-detail__card request-detail__card--renewal">
+        <div class="request-detail__section-header">
+          <span class="request-detail__section-icon request-detail__section-icon--renewal"><i class="pi pi-refresh"></i></span>
+          <h3 class="request-detail__section-title">
+            {{ 'requestCenter.detail.section.renewalRequest' | translate }}
+          </h3>
+        </div>
+        <p class="request-detail__renewal-message">{{ 'requestCenter.detail.offerRenewal' | translate }}</p>
+      </section>
+      }
+
       <!-- The entity in its own detail design, showing how it will look once approved. -->
       @switch (entityType()) {
       @case ('OFFER') {

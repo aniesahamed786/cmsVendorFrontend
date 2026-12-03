@@ -37,11 +37,12 @@
             <button type="button" class="notif-item" [class.notif-item--unread]="!notification.isRead"
               (click)="onNotificationClick(notification)">
               <span class="notif-dot"></span>
-              <span class="notif-icon">
-                @if (notification.image) {
+              <span class="notif-icon" [class.notif-icon--page]="notificationTarget(notification)">
+                <!-- A routed row wears its destination page's icon; the image waits for the dialog. -->
+                @if (!notificationTarget(notification) && notification.image) {
                   <img [src]="notification.image" alt="" />
                 } @else {
-                  <i class="pi" [ngClass]="notificationIcon(notification)"></i>
+                  <ng-container *ngTemplateOutlet="notifGlyph; context: { $implicit: notificationIcon(notification) }" />
                 }
               </span>
               <span class="notif-content">
@@ -60,6 +61,60 @@
         </div>
       </div>
     </p-popover>
+
+    <p-dialog [visible]="notificationDetailsVisible()" (visibleChange)="notificationDetailsVisible.set($event)"
+      [modal]="true" [dismissableMask]="true" [draggable]="false" [resizable]="false"
+      [closeAriaLabel]="'common.close' | translate"
+      [style]="{ width: '32rem', maxWidth: 'calc(100vw - 2rem)' }" styleClass="notif-details">
+      <ng-template pTemplate="header">
+        @if (selectedNotification(); as notification) {
+          <div class="notif-details__header">
+            <span class="notif-icon notif-details__icon" [class.notif-icon--page]="notificationTarget(notification)">
+              <ng-container *ngTemplateOutlet="notifGlyph; context: { $implicit: notificationIcon(notification) }" />
+            </span>
+            <div class="notif-details__heading">
+              <h2 class="notif-details__title">{{ notificationTitle(notification) }}</h2>
+              <time class="notif-details__time" [attr.datetime]="notification.createdAt">
+                {{ timeAgo(notification.createdAt) }} · {{ notificationDate(notification.createdAt) }}
+              </time>
+            </div>
+          </div>
+        }
+      </ng-template>
+
+      @if (selectedNotification(); as notification) {
+        <div class="notif-details__body">
+          @if (notification.image) {
+            <img class="notif-details__image" [src]="notification.image" alt="" />
+          }
+          @if (notificationDescription(notification); as description) {
+            <p class="notif-details__desc">{{ description }}</p>
+          }
+        </div>
+      }
+
+      <!-- Footer only when the notification leads somewhere; an empty footer collapses via :empty. -->
+      <ng-template pTemplate="footer">
+        @if (selectedNotification(); as notification) {
+          @if (notificationTarget(notification); as target) {
+            <app-button [icon]="target.url ? target.icon : undefined"
+              (click)="onNotificationRoute(notification)">
+              {{ target.labelKey | translate }}
+            </app-button>
+          }
+        }
+      </ng-template>
+    </p-dialog>
+
+    <!-- Sidenav icons are SVG files tinted through a mask; fallbacks are PrimeIcons. -->
+    <ng-template #notifGlyph let-icon>
+      @if (icon.startsWith('pi')) {
+        <i [class]="icon" aria-hidden="true"></i>
+      } @else {
+        <span class="notif-glyph" [style.webkitMaskImage]="'url(' + icon + ')'"
+          [style.maskImage]="'url(' + icon + ')'" aria-hidden="true"></span>
+      }
+    </ng-template>
 
     <button type="button" class="profile-trigger" [attr.aria-label]="'navbar.profileMenu' | translate" (click)="profileMenu.toggle($event)">
       <!-- No aria-label here: the wrapping button already carries one, and a
