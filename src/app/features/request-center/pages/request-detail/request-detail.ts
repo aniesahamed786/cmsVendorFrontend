@@ -307,6 +307,21 @@ export class RequestDetail {
       (this.entityType() === 'STORE' || this.entityType() === 'OFFER') &&
       this.details()?.requestType === 'CANCEL',
   );
+  /**
+   * OFFER + UPDATE whose only changed field is `expiryDate` — what the offer list's Renew dialog
+   * submits. Read from `changes`, not `requestData`: the backend adds server-resolved fields there.
+   * ponytail: inferred from the diff; switch to a backend flag if one ever lands.
+   */
+  readonly isRenewal = computed(() => {
+    const details = this.details();
+    const changes = details?.changes ?? [];
+    return (
+      details?.entityType === 'OFFER' &&
+      details.requestType === 'UPDATE' &&
+      changes.length > 0 &&
+      changes.every((change) => change.field === 'expiryDate')
+    );
+  });
   readonly offerView = computed(() => toOfferDetailsView(this.proposedEntity()));
 
   // ---- Tabs -----------------------------------------------------------------

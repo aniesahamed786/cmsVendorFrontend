@@ -17,6 +17,7 @@ import {
 } from '../../../features/Profile-settings/services/profile-settings.service';
 import { extractApiErrorMessage } from '../../../shared/utils/api-error-message';
 import { timeAgo } from '../../../shared/utils/time-ago';
+import { Button } from '../../../shared/Components/button/button';
 import {
   NotificationCenterService,
   VendorNotification,
@@ -24,7 +25,7 @@ import {
 
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule, FormsModule, PrimeUIModules, TranslatePipe],
+  imports: [CommonModule, FormsModule, PrimeUIModules, TranslatePipe, Button],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
@@ -159,14 +160,40 @@ export class Navbar {
     this.notificationCenter.markAllAsRead();
   }
 
+  /** Kept after close so the dialog doesn't empty out mid-fade. */
+  readonly selectedNotification = signal<VendorNotification | null>(null);
+  readonly notificationDetailsVisible = signal(false);
+
   onNotificationClick(notification: VendorNotification): void {
     this.notificationMenu?.hide();
+    if (!notification.isRead) {
+      this.notificationCenter.markAsRead(notification.id);
+    }
+    this.selectedNotification.set(notification);
+    this.notificationDetailsVisible.set(true);
+  }
+
+  onNotificationRoute(notification: VendorNotification): void {
+    this.notificationDetailsVisible.set(false);
     this.notificationCenter.open(notification);
   }
 
+  /** Full date under the relative time, Latin digits in Arabic like timeAgo(). */
+  notificationDate(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString(this.isArabic() ? 'ar-u-nu-latn' : 'en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  }
+
+  /** The destination page's sidenav icon; the type icon only when the row leads nowhere. */
   notificationIcon(notification: VendorNotification): string {
-    if (notification.type === 'MESSAGE') return 'pi-comments';
-    return notification.type === 'SYSTEM' ? 'pi-cog' : 'pi-bell';
+    const target = this.notificationTarget(notification);
+    if (target) return target.icon;
+    if (notification.type === 'MESSAGE') return 'pi pi-comments';
+    return notification.type === 'SYSTEM' ? 'pi pi-cog' : 'pi pi-bell';
   }
 
   notificationTarget(notification: VendorNotification) {

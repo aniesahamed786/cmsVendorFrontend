@@ -241,6 +241,30 @@
     }
   }
 
+  // Renewal: the deletion notice's shape in the brand blue.
+  &__card--renewal {
+    background: color-mix(in srgb, var(--app-status-new) 8%, var(--app-surface));
+    border-color: var(--app-status-new);
+    border-inline-start-width: 6px;
+  }
+
+  &__section-icon--renewal {
+    background: var(--app-status-new);
+    color: #ffffff; // sanctioned: on-blue contrast over the solid tile
+  }
+
+  &__renewal-message {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--app-status-new);
+
+    // #0033A0 is too dark on the dark surface — lighten like the danger message
+    :host-context(.dark-mode) & {
+      color: color-mix(in srgb, var(--app-status-new) 40%, #ffffff);
+    }
+  }
+
   // ---- Offers deactivated by a deletion: app-style offer cards ----
   &__affected-title {
     margin: 1.25rem 0 0.75rem;
