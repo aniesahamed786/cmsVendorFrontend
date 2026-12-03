@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MessageService } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { PrimeUIModules } from '../../../../core/prime.import';
 import { I18nService } from '../../../../shared/i18n/i18n.service';
@@ -25,6 +27,7 @@ import {
 import { ApiRequestStatus } from '../../models/request-api.model';
 import { toRequestRow } from '../../models/request.mapper';
 import { createCountUp } from '../../../../shared/animation/count-up';
+import { extractApiErrorMessage } from '../../../../shared/utils/api-error-message';
 import { AuthService } from '../../../../core/services/auth.service';
 
 type TabKey = 'all' | 'completed' | 'incomplete';
@@ -39,6 +42,7 @@ type TabKey = 'all' | 'completed' | 'incomplete';
 export class RequestCenterList {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly messageService = inject(MessageService);
   private readonly requestCenterService = inject(RequestCenterService);
   private readonly api = inject(RequestCenterApiService);
   private readonly auth = inject(AuthService);
@@ -415,6 +419,13 @@ export class RequestCenterList {
       .pipe(finalize(() => this.actionLoading.set(false)))
       .subscribe({
         next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: this.i18n.t('requestCenter.detail.discardSuccessSummary'),
+            detail: this.i18n.t('requestCenter.detail.discardSuccessDetail'),
+            life: 5000,
+            closable: true,
+          });
           if (wasOnboardingProfileDraft) {
             this.discardTarget.set(null);
             this.requestCenterService.remove(row.rowKey);
@@ -423,8 +434,16 @@ export class RequestCenterList {
           }
           this.afterMutation();
         },
-        error: (err) => {
+        error: (err: HttpErrorResponse) => {
           console.error('Discard draft request failed', err);
+          this.messageService.add({
+            severity: 'error',
+            summary: this.i18n.t('requestCenter.detail.discardFailedSummary'),
+            detail:
+              extractApiErrorMessage(err) ?? this.i18n.t('requestCenter.detail.discardFailedDetail'),
+            life: 8000,
+            closable: true,
+          });
           this.afterMutation();
         },
       });

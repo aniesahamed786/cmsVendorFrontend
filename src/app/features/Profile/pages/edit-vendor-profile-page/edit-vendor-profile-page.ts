@@ -4,7 +4,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
-import { PrimeUIModules } from '../../../../core/prime.import';
 import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
 import { VendorProfileAccount, VendorProfileEditForm } from '../../components/vendor-profile-edit-form/vendor-profile-edit-form';
@@ -50,10 +49,9 @@ export const PROFILE_REQUEST_TITLE = 'Profile Edit';
  */
 @Component({
   selector: 'app-edit-vendor-profile-page',
-  imports: [CommonModule, PrimeUIModules, VendorProfileEditForm, VendorPreview, Button, BackButton, ConfirmationPopUp, TranslatePipe],
+  imports: [CommonModule, VendorProfileEditForm, VendorPreview, Button, BackButton, ConfirmationPopUp, TranslatePipe],
   templateUrl: './edit-vendor-profile-page.html',
   styleUrl: './edit-vendor-profile-page.css',
-  providers: [MessageService],
 })
 export class EditVendorProfilePage {
   // Signal-based queries so the template re-renders when the child resolves — and the ref
