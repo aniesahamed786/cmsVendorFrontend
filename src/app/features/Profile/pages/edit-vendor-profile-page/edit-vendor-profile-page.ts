@@ -175,7 +175,7 @@ export class EditVendorProfilePage {
     this.raiseProfileRequest(payload, 'DRAFT');
   }
 
-  /** "Update Changes" asks for confirmation first, then submits for review. */
+  /** "Submit Changes" asks for confirmation first, then submits for review. */
   onUpdateChanges(payload: VendorProfileEditData): void {
     this.pendingUpdate = payload;
     this.showUpdateConfirm.set(true);
