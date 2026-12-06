@@ -1,5 +1,9 @@
 {
   "nav": {
+    "brand": {
+      "name": "Offer",
+      "portal": "Vendor Portal"
+    },
     "openMenu": "Open navigation menu",
     "dashboard": {
       "label": "Dashboard",
