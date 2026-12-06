@@ -57,31 +57,57 @@
 
             <!-- Attachments -->
             <div class="create-ticket__field create-ticket__field--full">
-                <label class="create-ticket__label" for="ticket-attachments">
-                    {{ 'messaging.create.attachments' | translate }}
-                    @if (attachmentRequired()) {
-                    <span class="create-ticket__required" aria-hidden="true">*</span>
+                <div class="create-ticket__attachment-header">
+                    <label class="create-ticket__label" id="ticket-attachments-label" for="ticket-attachments">
+                        {{ 'messaging.create.attachments' | translate }}
+                        @if (attachmentRequired()) {
+                        <span class="create-ticket__required" aria-hidden="true">*</span>
+                        }
+                    </label>
+                    @if (attachments().length) {
+                    <span class="create-ticket__attachment-count" aria-live="polite">
+                        <bdi>{{ attachments().length }} / {{ maxAttachments }}</bdi>
+                    </span>
                     }
-                </label>
-                <label class="create-ticket__dropzone app-dropzone">
-                    <i class="pi pi-cloud-upload create-ticket__dropzone-icon"></i>
+                </div>
+                <label class="create-ticket__dropzone app-dropzone" [class.app-dropzone--dragging]="isDragging()"
+                    [class.app-dropzone--invalid]="submitted() && attachmentMissing()"
+                    [class.create-ticket__dropzone--disabled]="saving()" (dragover)="onDragOver($event)"
+                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+                    <i class="pi pi-cloud-upload create-ticket__dropzone-icon" aria-hidden="true"></i>
                     <p class="create-ticket__dropzone-text">
                         {{ 'messaging.create.dropzone' | translate }}
                         <span class="create-ticket__dropzone-link">{{ 'messaging.create.dropzoneLink' | translate }}</span>
                     </p>
-                    <p class="create-ticket__dropzone-help">
+                    <p class="create-ticket__dropzone-help" id="ticket-attachments-help">
                         {{ 'messaging.create.dropzoneHelp' | translate }}
                     </p>
-                    <input id="ticket-attachments" type="file" class="create-ticket__file-input" multiple
-                        [required]="attachmentRequired()" (change)="onFilesSelected($event)" />
+                    <input id="ticket-attachments" type="file" class="create-ticket__visually-hidden" multiple
+                        [accept]="acceptedImages" [disabled]="saving()" [attr.aria-required]="attachmentRequired()"
+                        aria-labelledby="ticket-attachments-label" aria-describedby="ticket-attachments-help"
+                        (change)="onFilesSelected($event)" />
                 </label>
+                @for (error of attachmentErrors(); track error) {
+                <p class="create-ticket__error" role="alert">{{ error | translate }}</p>
+                }
                 @if (submitted() && attachmentMissing()) {
                 <p class="create-ticket__error" role="alert">{{ 'messaging.create.error.attachmentRequired' | translate }}</p>
                 }
-                @if (attachmentNames().length) {
+                @if (attachments().length) {
                 <ul class="create-ticket__file-list">
-                    @for (name of attachmentNames(); track name) {
-                    <li>{{ name }}</li>
+                    @for (attachment of attachments(); track attachment) {
+                    <li class="create-ticket__file">
+                        <img class="create-ticket__thumbnail" [src]="attachment.previewUrl" alt="" />
+                        <div class="create-ticket__file-details">
+                            <bdi class="create-ticket__file-name" [title]="attachment.file.name">{{ attachment.file.name }}</bdi>
+                            <span class="create-ticket__file-size">{{ attachment.sizeKb | number }} {{ 'messaging.create.kilobytes' | translate }}</span>
+                        </div>
+                        <app-button variant="ghost-danger-hover" icon="pi pi-times" [disabled]="saving()"
+                            (click)="removeAttachment(attachment)">
+                            {{ 'messaging.create.removeAttachment' | translate }}
+                            <span class="create-ticket__visually-hidden">{{ attachment.file.name }}</span>
+                        </app-button>
+                    </li>
                     }
                 </ul>
                 }

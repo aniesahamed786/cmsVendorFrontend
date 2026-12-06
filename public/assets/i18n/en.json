@@ -1497,18 +1497,26 @@
         "linkedItem": "Search for offer, vendor, or app section...",
         "description": "Enter the main message or issue description..."
       },
-      "dropzone": "Drag and drop files here, or",
-      "dropzoneLink": "click to browse",
-      "dropzoneHelp": "Supported formats: JPG, PNG, PDF, DOC, DOCX (Max 10MB each)",
+      "dropzone": "Drop images here or",
+      "dropzoneLink": "browse files",
+      "dropzoneHelp": "Up to 5 JPG, PNG, WebP or GIF images, 10 MB each.",
+      "removeAttachment": "Remove",
+      "kilobytes": "KB",
       "submit": "Submit Ticket",
       "error": {
         "titleRequired": "Ticket title is required",
         "ticketTypeRequired": "Ticket type is required",
         "categoryRequired": "Category is required for a suggestion",
         "descriptionRequired": "Ticket description is required",
-        "attachmentRequired": "Attach at least one file for a technical ticket."
+        "attachmentRequired": "Attach at least one image for a technical ticket.",
+        "attachmentType": "Choose a JPG, PNG, WebP or GIF image.",
+        "attachmentSize": "Each image must be 10 MB or smaller.",
+        "attachmentLimit": "You can attach up to 5 images. Remove one to add another."
       },
       "toast": {
+        "successSummary": "We’ve received your ticket",
+        "successDetailWithReference": "You can follow ticket {{ticketId}} in Messaging Center.",
+        "successDetail": "You can follow your ticket in Messaging Center.",
         "failedSummary": "Ticket not created",
         "failedDetail": "Something went wrong while creating the ticket. Please try again."
       }

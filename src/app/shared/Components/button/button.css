@@ -71,7 +71,8 @@
   border-color: var(--app-danger);
   font-weight: 400;
 }
-.app-btn--danger-ghost:hover:not(:disabled) {
+.app-btn--danger-ghost:hover:not(:disabled),
+.app-btn--ghost-danger-hover:hover:not(:disabled) {
   background: color-mix(in srgb, var(--app-danger) 10%, transparent);
   border-color: var(--app-danger);
   color: var(--app-danger);

@@ -1499,18 +1499,26 @@
         "linkedItem": "ابحث عن عرض أو بائع أو قسم في التطبيق...",
         "description": "أدخل الرسالة الأساسية أو وصف المشكلة..."
       },
-      "dropzone": "اسحب الملفات وأفلتها هنا، أو",
-      "dropzoneLink": "انقر للتصفح",
-      "dropzoneHelp": "الصيغ المدعومة: JPG وPNG وPDF وDOC وDOCX (بحد أقصى 10 ميجابايت لكل ملف)",
+      "dropzone": "أفلت الصور هنا أو",
+      "dropzoneLink": "تصفّح الملفات",
+      "dropzoneHelp": "حتى 5 صور بصيغة JPG أو PNG أو WebP أو GIF، بحد أقصى 10 ميغابايت لكل صورة.",
+      "removeAttachment": "إزالة",
+      "kilobytes": "كيلوبايت",
       "submit": "إرسال التذكرة",
       "error": {
         "titleRequired": "عنوان التذكرة مطلوب",
         "ticketTypeRequired": "نوع التذكرة مطلوب",
         "categoryRequired": "الفئة مطلوبة للاقتراح",
         "descriptionRequired": "وصف التذكرة مطلوب",
-        "attachmentRequired": "أرفق ملفًا واحدًا على الأقل للتذكرة التقنية."
+        "attachmentRequired": "أرفق صورة واحدة على الأقل للتذكرة التقنية.",
+        "attachmentType": "اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.",
+        "attachmentSize": "يجب ألا يتجاوز حجم كل صورة 10 ميغابايت.",
+        "attachmentLimit": "يمكنك إرفاق 5 صور كحد أقصى. أزل صورة لإضافة أخرى."
       },
       "toast": {
+        "successSummary": "استلمنا تذكرتك",
+        "successDetailWithReference": "يمكنك متابعة التذكرة {{ticketId}} في مركز الرسائل.",
+        "successDetail": "يمكنك متابعة تذكرتك في مركز الرسائل.",
         "failedSummary": "لم يتم إنشاء التذكرة",
         "failedDetail": "حدث خطأ أثناء إنشاء التذكرة. يرجى المحاولة مرة أخرى."
       }

@@ -91,15 +91,34 @@
     resize: vertical;
   }
 
-  // Drop zone
-  // Box appearance (border, rounding, fill, hover) comes from global .app-dropzone
+  &__attachment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__attachment-count {
+    color: var(--app-muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
   &__dropzone {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 2rem 1rem;
+    padding: 1.25rem 1rem;
+    border-radius: 0;
+    text-align: center;
+
+    &--disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
   }
 
   &__dropzone-icon {
@@ -124,15 +143,62 @@
     font-size: 0.8rem;
   }
 
-  &__file-input {
-    display: none;
+  &__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   &__file-list {
-    margin: 0.5rem 0 0;
-    padding-inline-start: 1.1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0.75rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+  }
+
+  &__thumbnail {
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    object-fit: cover;
+    border: 1px solid var(--app-border);
+    background: var(--app-bg);
+  }
+
+  &__file-details {
+    display: grid;
+    flex: 1;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  &__file-name {
+    overflow: hidden;
+    color: var(--app-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__file-size {
     color: var(--app-muted);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   // Actions

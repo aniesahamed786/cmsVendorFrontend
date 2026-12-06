@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, OnDestroy, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PrimeUIModules } from '../../../../core/prime.import';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
 import {
   CreateTicketForm,
   ParticipantType,
@@ -13,14 +14,29 @@ import { Button } from '../../../../shared/Components/button/button';
 import { BackButton } from '../../../../shared/Components/back-button/back-button';
 import { CancelButton } from '../../../../shared/Components/cancel-button/cancel-button';
 
+const IMAGE_MIME_TYPES: ReadonlyMap<string, string> = new Map([
+  ['jpg', 'image/jpeg'],
+  ['jpeg', 'image/jpeg'],
+  ['png', 'image/png'],
+  ['webp', 'image/webp'],
+  ['gif', 'image/gif'],
+]);
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+interface TicketAttachment {
+  file: File;
+  previewUrl: string;
+  sizeKb: number;
+}
+
 @Component({
   selector: 'app-messaging-center-create-ticket',
   standalone: true,
-  imports: [CommonModule, FormsModule, PrimeUIModules, Button, BackButton, CancelButton, TranslatePipe],
+  imports: [CommonModule, FormsModule, InputTextModule, SelectModule, Button, BackButton, CancelButton, TranslatePipe],
   templateUrl: './messaging-center-create-ticket.html',
   styleUrl: './messaging-center-create-ticket.scss',
 })
-export class MessagingCenterCreateTicket {
+export class MessagingCenterCreateTicket implements OnDestroy {
   readonly participantTypeOptions = input<SelectOption[]>([]);
   readonly vendorOptions = input<SelectOption[]>([]);
   readonly ticketTypeOptions = input<SelectOption[]>([]);
@@ -39,8 +55,11 @@ export class MessagingCenterCreateTicket {
   readonly categoryId = signal<string | null>(null);
   readonly description = signal<string>('');
 
-  readonly attachments = signal<File[]>([]);
-  readonly attachmentNames = signal<string[]>([]);
+  readonly attachments = signal<TicketAttachment[]>([]);
+  readonly maxAttachments = 5;
+  readonly acceptedImages = [...IMAGE_MIME_TYPES.keys()].map((extension) => `.${extension}`).join(',');
+  readonly isDragging = signal(false);
+  readonly attachmentErrors = signal<string[]>([]);
 
   readonly showCategory = computed(() => this.ticketType() === 'Suggestion');
   readonly attachmentRequired = computed(() => this.ticketType() === 'Technical');
@@ -74,7 +93,7 @@ export class MessagingCenterCreateTicket {
     ticketType: this.ticketType(),
     categoryId: this.showCategory() ? this.categoryId() : null,
     description: this.description(),
-    attachments: this.attachments(),
+    attachments: this.attachments().map(({ file }) => file),
   }));
 
   onSubmit(): void {
@@ -94,9 +113,62 @@ export class MessagingCenterCreateTicket {
 
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const files = input.files ? Array.from(input.files) : [];
+    this.addFiles(Array.from(input.files ?? []));
+    input.value = '';
+  }
 
-    this.attachments.set(files);
-    this.attachmentNames.set(files.map(file => file.name));
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(!this.saving());
+  }
+
+  onDragLeave(event: DragEvent): void {
+    const dropzone = event.currentTarget as HTMLElement;
+    if (!(event.relatedTarget instanceof Node) || !dropzone.contains(event.relatedTarget)) {
+      this.isDragging.set(false);
+    }
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+    this.addFiles(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  removeAttachment(attachment: TicketAttachment): void {
+    if (this.saving()) return;
+    URL.revokeObjectURL(attachment.previewUrl);
+    this.attachments.update((attachments) => attachments.filter((item) => item !== attachment));
+    this.attachmentErrors.set([]);
+  }
+
+  ngOnDestroy(): void {
+    this.attachments().forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl));
+  }
+
+  private addFiles(files: File[]): void {
+    if (this.saving() || !files.length) return;
+
+    const attachments = [...this.attachments()];
+    const errors = new Set<string>();
+    for (const file of files) {
+      const dotIndex = file.name.lastIndexOf('.');
+      const extension = dotIndex > 0 ? file.name.slice(dotIndex + 1).toLowerCase() : '';
+      if (IMAGE_MIME_TYPES.get(extension) !== file.type) {
+        errors.add('messaging.create.error.attachmentType');
+      } else if (file.size > MAX_IMAGE_SIZE) {
+        errors.add('messaging.create.error.attachmentSize');
+      } else if (attachments.length >= this.maxAttachments) {
+        errors.add('messaging.create.error.attachmentLimit');
+      } else {
+        attachments.push({
+          file,
+          previewUrl: URL.createObjectURL(file),
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        });
+      }
+    }
+    this.attachments.set(attachments);
+    this.attachmentErrors.set([...errors]);
   }
 }

@@ -91,7 +91,19 @@ export class CreateTicketPage implements OnInit {
       .createTicket({ ...form, sendTo: target })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/messaging-center']),
+        next: (response) => {
+          const ticketId = response?.data?.ticketId ?? response?.ticketId;
+          this.messageService.add({
+            severity: 'success',
+            summary: this.i18n.t('messaging.create.toast.successSummary'),
+            detail: ticketId
+              ? this.i18n.t('messaging.create.toast.successDetailWithReference', { ticketId })
+              : this.i18n.t('messaging.create.toast.successDetail'),
+            life: 5000,
+            closable: true,
+          });
+          void this.router.navigate(['/messaging-center']);
+        },
         error: (err: HttpErrorResponse) => {
           console.error('Failed to create ticket', err);
           this.messageService.add({
