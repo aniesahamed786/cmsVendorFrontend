@@ -108,7 +108,7 @@
 
       <div class="mc-list__title">{{ ticket.title }}</div>
       <div class="mc-list__preview">{{ ticket.preview }}</div>
-      <div class="mc-list__time">{{ ticket.timeAgo }}</div>
+      <div class="mc-list__time"><bdi>{{ formatLastActivity(ticket.lastActivityAt) }}</bdi></div>
     </button>
     } @empty {
     <div class="mc-list__empty">

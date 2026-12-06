@@ -37,6 +37,9 @@ export class MessagingCenterList {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly arabicRelativeTime = new Intl.RelativeTimeFormat('ar-u-nu-latn', {
+    numeric: 'always',
+  });
   createTicket = output<void>();
 
   showMobileFilters = signal(false);
@@ -120,6 +123,29 @@ export class MessagingCenterList {
 
   onCreateTicket(): void {
     this.createTicket.emit();
+  }
+
+  formatLastActivity(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+
+    const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (this.i18n.isRtl()) {
+      if (minutes < 1) return 'الآن';
+      if (minutes < 60) return this.arabicRelativeTime.format(-minutes, 'minute');
+      if (hours < 24) return this.arabicRelativeTime.format(-hours, 'hour');
+      if (days < 30) return this.arabicRelativeTime.format(-days, 'day');
+      return date.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn');
+    }
+
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes} min ago`;
+    if (hours < 24) return `${hours} hr ago`;
+    if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
+    return date.toLocaleDateString();
   }
 
   statusKey(status: string): string {

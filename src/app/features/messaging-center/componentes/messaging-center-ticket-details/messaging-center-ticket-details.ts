@@ -9,7 +9,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
 
 import { PrimeUIModules } from '../../../../core/prime.import';
 import {
@@ -24,8 +26,16 @@ import {
 import { MessagingCenterStore } from '../../services/messaging-center-store';
 import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
+import { I18nService } from '../../../../shared/i18n/i18n.service';
+import { VendorProfileService } from '../../../Profile/pages/vendor-profile.service';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MESSAGE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  numberingSystem: 'latn',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+};
 
 @Component({
   selector: 'app-messaging-center-ticket-details',
@@ -36,9 +46,47 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 })
 export class MessagingCenterTicketDetails {
   readonly store = inject(MessagingCenterStore);
+  private readonly i18n = inject(I18nService);
+  private readonly messageDateFormatter = computed(() => new Intl.DateTimeFormat(this.i18n.locale(), {
+    ...MESSAGE_TIME_OPTIONS,
+    calendar: 'gregory',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }));
+  private readonly messageTimeFormatter = computed(() =>
+    new Intl.DateTimeFormat(this.i18n.locale(), MESSAGE_TIME_OPTIONS),
+  );
 
   readonly ticket = this.store.selectedTicket;
   readonly messages = this.store.selectedMessages;
+  private readonly vendorProfile = toSignal(
+    inject(VendorProfileService).getVendorProfile().pipe(catchError(() => of(null))),
+  );
+
+  readonly creatorLabel = computed(() => {
+    const creator = this.ticket()?.createdBy;
+    if (!creator) return '';
+
+    const name = this.forwardedParticipant(creator.name, creator.role);
+    const roleKey = this.roleKey(creator.role);
+    const role = roleKey ? this.i18n.t(roleKey) : '';
+    return role && name !== role ? `${name} · ${role}` : name;
+  });
+
+  readonly targetLabel = computed(() => {
+    const ticket = this.ticket();
+    const target = ticket?.target?.trim() ?? '';
+    const profile = this.vendorProfile();
+    const isCurrentVendor = profile && (ticket?.targetId
+      ? ticket.targetId === profile.vendorId
+      : target !== '' && target === profile.vendorName?.trim());
+
+    if (this.i18n.isRtl() && isCurrentVendor) {
+      return profile.vendorNameAr?.trim() || target;
+    }
+    return target;
+  });
 
   /**
    * A forwarded ticket's opening message is the admin's forward note, written at `forwardedAt`.
@@ -113,6 +161,22 @@ export class MessagingCenterTicketDetails {
     this.store.selectedTicketId.set(null);
   }
 
+  formatMessageDate(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : this.messageDateFormatter().format(date);
+  }
+
+  formatForwardedTime(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : this.messageTimeFormatter().format(date);
+  }
+
+  forwardedParticipant(name: string | null | undefined, role: string): string {
+    const label = name?.trim() || role || '';
+    const key = this.roleKey(label);
+    return key ? this.i18n.t(key) : label;
+  }
+
   statusBadgeClass(status: string): string {
     switch (status) {
       case 'In Progress':
@@ -133,9 +197,10 @@ export class MessagingCenterTicketDetails {
     return TICKET_CATEGORY_KEYS[category];
   }
 
-  roleKey(role: string): string {
-    const key = (role.charAt(0).toUpperCase() + role.slice(1)) as keyof typeof SENDER_ROLE_KEYS;
-    return SENDER_ROLE_KEYS[key];
+  roleKey(role: string | null | undefined): string {
+    if (!role) return '';
+    const key = (role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()) as keyof typeof SENDER_ROLE_KEYS;
+    return Object.hasOwn(SENDER_ROLE_KEYS, key) ? SENDER_ROLE_KEYS[key] : '';
   }
 
   onSend(): void {

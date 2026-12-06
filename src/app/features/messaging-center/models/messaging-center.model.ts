@@ -56,9 +56,8 @@ export interface TicketMessage {
   senderRole: SenderRole;
   /** When true the bubble is right-aligned (the support agent / current user). */
   outgoing: boolean;
-  timestamp: string;
   /** Raw ISO date from the API; matched against `Ticket.forwardedAt` to find the forward note. */
-  createdAt?: string;
+  createdAt: string;
   body: string;
   isInternalNote: boolean;
   /** Carried in from the original user ticket by a forward — rendered inside the forward card. */
@@ -82,11 +81,12 @@ export interface Ticket {
   createdByRole: ParticipantType;
   createdBy: { name: string; role: ParticipantType };
   target: string;
+  targetId?: string;
   updatedBy: { name: string; role: ParticipantType };
   createdDate: string;
   lastUpdated: string;
   preview: string;
-  timeAgo: string;
+  lastActivityAt: string;
   /** Whether the ticket has unread messages */
   unread: boolean;
   /** Number of unread messages for the user */

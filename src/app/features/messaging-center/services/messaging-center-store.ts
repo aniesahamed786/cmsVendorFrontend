@@ -214,7 +214,6 @@ export class MessagingCenterStore {
       authorName: this.i18n.t('messaging.details.you'),
       senderRole: 'Vendor',
       outgoing: true,
-      timestamp: this.formatMessageDate(now),
       createdAt: now,
       body: content,
       isInternalNote,
@@ -494,13 +493,14 @@ export class MessagingCenterStore {
         role: ticket.createdByType,
       },
       target: ticket.target,
+      targetId: ticket.targetId,
       updatedBy: {
         name: ticket.updatedBy,
         role: 'Admin',
       },
       createdDate: this.formatApiDate(ticket.createdAt),
       lastUpdated: this.formatApiDate(ticket.updatedAt),
-      timeAgo: this.getTimeAgo(ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt),
+      lastActivityAt: ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt || '',
       unread,
       unreadCount,
       order: index + 1,
@@ -532,22 +532,6 @@ export class MessagingCenterStore {
       day: '2-digit',
       year: 'numeric',
     });
-  }
-
-  private getTimeAgo(date: string): string {
-    if (!date) return '';
-    const diff = Date.now() - new Date(date).getTime();
-
-    const mins = Math.floor(diff / 60000);
-    const hours = Math.floor(mins / 60);
-    const days = Math.floor(hours / 24);
-
-    if (mins < 1) return 'Just now';
-    if (mins < 60) return `${mins} min ago`;
-    if (hours < 24) return `${hours} hr ago`;
-    if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
-
-    return new Date(date).toLocaleDateString();
   }
 
   getTicketMessages(ticketId: string, pageSize: number = 20) {
@@ -589,7 +573,6 @@ export class MessagingCenterStore {
       authorName: message.senderType === 'admin' ? 'Admin' : message.senderName,
       senderRole: message.senderType,
       outgoing: message.senderType !== 'admin',
-      timestamp: this.formatMessageDate(message.createdAt),
       createdAt: message.createdAt,
       body: message.text,
       isInternalNote: message.isInternalNote,
@@ -599,16 +582,6 @@ export class MessagingCenterStore {
         url: toVendorMediaUrl(url),
       })),
     };
-  }
-
-  private formatMessageDate(date: string): string {
-    return new Date(date).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
   }
 
   markTicketAsRead(ticketId: string) {

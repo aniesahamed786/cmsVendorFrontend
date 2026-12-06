@@ -24,11 +24,11 @@
       <div class="mc-details__meta">
         <div class="mc-details__meta-item">
           <span class="mc-details__meta-label">{{ 'messaging.details.createdBy' | translate }}</span>
-          <span class="mc-details__meta-value">{{ t.createdBy.name }} · {{ roleKey(t.createdBy.role) | translate }}</span>
+          <span class="mc-details__meta-value"><bdi>{{ creatorLabel() }}</bdi></span>
         </div>
         <div class="mc-details__meta-item">
           <span class="mc-details__meta-label">{{ 'messaging.details.target' | translate }}</span>
-          <span class="mc-details__meta-value">{{ t.target }}</span>
+          <span class="mc-details__meta-value"><bdi>{{ targetLabel() }}</bdi></span>
         </div>
         <div class="mc-details__meta-item">
           <span class="mc-details__meta-label">{{ 'messaging.details.updatedBy' | translate }}</span>
@@ -84,11 +84,11 @@
       <div class="mc-details__forward">
         <div class="mc-details__forward-head">
           <i class="pi pi-send" aria-hidden="true"></i>
-          <span>{{ 'messaging.details.forwardedBy' | translate }} <strong>{{ t.createdBy.name }}</strong></span>
-          <span class="mc-details__forward-time">{{ msg.createdAt | date: 'shortTime' }}</span>
+          <span>{{ 'messaging.details.forwardedBy' | translate }} <strong><bdi>{{ forwardedParticipant(t.createdBy.name, t.createdBy.role) }}</bdi></strong></span>
+          <span class="mc-details__forward-time"><bdi>{{ formatForwardedTime(msg.createdAt) }}</bdi></span>
         </div>
         <div class="mc-details__forward-body">
-          <span class="mc-details__forward-muted">{{ 'messaging.details.forwardTo' | translate: { name: t.target } }}</span>
+          <span class="mc-details__forward-muted">{{ 'messaging.details.forwardTo' | translate: { name: targetLabel() } }}</span>
           <div class="mc-details__forward-quote">
             @if (showForwardNote()) {
             <p class="mc-details__bubble-text mc-details__forward-note">{{ msg.body }}</p>
@@ -97,8 +97,8 @@
             <span class="mc-details__forward-muted">---------- {{ 'messaging.details.forwardedConversation' | translate }} ----------</span>
             @for (orig of forwardedMessages(); track orig.id) {
             <div class="mc-details__forward-message">
-              <span>{{ 'messaging.details.forwardFrom' | translate: { name: orig.authorName } }}</span>
-              <span>{{ 'messaging.details.forwardSent' | translate: { date: orig.timestamp } }}</span>
+              <span>{{ 'messaging.details.forwardFrom' | translate: { name: forwardedParticipant(orig.authorName, orig.senderRole) } }}</span>
+              <span>{{ 'messaging.details.forwardSent' | translate: { date: formatMessageDate(orig.createdAt) } }}</span>
               @if (orig.body) {
               <p class="mc-details__bubble-text mc-details__forward-text">{{ orig.body }}</p>
               }
@@ -141,7 +141,7 @@
             <i class="pi pi-spinner pi-spin"></i>
             {{ 'messaging.details.sending' | translate }}
             } @else {
-            {{ msg.timestamp }}
+            <bdi>{{ formatMessageDate(msg.createdAt) }}</bdi>
             }
           </span>
         </div>
