@@ -82,6 +82,14 @@ export const vendorAdminGuard: CanActivateFn = () => {
   return router.createUrlTree(['/access-denied'], { queryParams: { reason: 'locations' } });
 };
 
+export const recentActivityGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.canViewRecentActivity()
+    || router.createUrlTree(['/access-denied'], { queryParams: { reason: 'recent_activities' } });
+};
+
 /** Do not open the new PROFILE form while an editable/in-flight profile request exists. */
 export const noActiveProfileRequestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);

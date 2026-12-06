@@ -140,6 +140,7 @@ export class DashboardPage implements OnInit {
   }
 
   loadRecentActivity(): void {
+    if (!this.auth.canViewRecentActivity()) return;
     this.activityLoading.set(true);
     this.activityLoadFailed.set(false);
     this.systemLogs.getSystemLogs({ page: 1, pageSize: 7, sortOrder: 'desc' })

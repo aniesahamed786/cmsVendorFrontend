@@ -101,7 +101,7 @@
 }
 
 @media (min-width: 1280px) {
-  .dashboard-page__columns {
+  .dashboard-page__columns--with-activity {
     grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
   }
 }

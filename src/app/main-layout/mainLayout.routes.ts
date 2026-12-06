@@ -3,7 +3,7 @@ import { MainLayout } from './mainLayout';
 import { DashboardPage } from '../features/Dashboard/pages/dashboard-page/dashboard-page';
 import { Inprogress } from '../shared/Components/inprogress/inprogress';
 import { AccessDenied } from '../shared/Components/access-denied/access-denied';
-import { permissionGuard } from '../shared/guards/auth.guard';
+import { permissionGuard, recentActivityGuard } from '../shared/guards/auth.guard';
 
 export const routes: Route[] = [
   {
@@ -55,6 +55,7 @@ export const routes: Route[] = [
       },
       {
         path: 'recent-activities',
+        canActivate: [recentActivityGuard],
         loadChildren: () =>
           import('../features/recent-activities/recent-activities.routes').then((m) => m.routes),
         data: { title: 'Recent Activities' },

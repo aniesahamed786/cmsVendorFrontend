@@ -2037,7 +2037,8 @@
       "redemptions": "Redemption",
       "analytics": "Analytics",
       "messaging_center": "Messaging Center",
-      "request_center": "Request Center"
+      "request_center": "Request Center",
+      "recent_activities": "Recent Activities"
     }
   },
   "onboarding": {

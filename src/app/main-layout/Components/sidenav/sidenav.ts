@@ -12,6 +12,7 @@ interface NavItem {
   navLink: string;
   /** The `cms_<resource>` this page needs, without the prefix or level. */
   permissionKey?: PermissionResource;
+  mainAccountOnly?: boolean;
 }
 
 @Component({
@@ -33,7 +34,7 @@ export class Sidenav {
     { icon: 'assets/svg/Navbar/ic-vendor.svg', labelKey: 'nav.account-management.label', titleKey: 'nav.account-management.title', navLink: '/account-management', permissionKey: 'vendor_staff' },
     { icon: 'assets/svg/Navbar/ic-msgcenter.svg', labelKey: 'nav.messaging-center.label', titleKey: 'nav.messaging-center.title', navLink: '/messaging-center', permissionKey: 'messaging_center' },
     { icon: 'assets/svg/Navbar/ic-analytics.svg', labelKey: 'nav.analytics.label', titleKey: 'nav.analytics.title', navLink: '/analytics', permissionKey: 'analytics' },
-    { icon: 'assets/svg/Navbar/ic-log.svg', labelKey: 'nav.recent-activities.label', titleKey: 'nav.recent-activities.title', navLink: '/recent-activities' },
+    { icon: 'assets/svg/Navbar/ic-log.svg', labelKey: 'nav.recent-activities.label', titleKey: 'nav.recent-activities.title', navLink: '/recent-activities', mainAccountOnly: true },
   ]);
 
   private readonly auth = inject(AuthService);
@@ -41,7 +42,8 @@ export class Sidenav {
   /** Never paint a link the user cannot open. */
   readonly navItems = computed(() =>
     this.allNavItems().filter(
-      (item) => !item.permissionKey || this.auth.canView(item.permissionKey),
+      (item) => (!item.mainAccountOnly || this.auth.isAdmin())
+        && (!item.permissionKey || this.auth.canView(item.permissionKey)),
     ),
   );
   @Output() sendNavBarHeader = new EventEmitter<string>();

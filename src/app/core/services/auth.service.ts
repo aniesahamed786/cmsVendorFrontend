@@ -10,7 +10,7 @@ export interface LoginRequest {
   password: string;
 }
 
-/** The only two roles the vendor CMS issues. `roleName` decides data scope, never page access. */
+/** The two roles the vendor CMS issues. */
 export type VendorRoleName = 'VENDOR_ADMIN' | 'VENDOR_STAFF';
 
 /**
@@ -315,6 +315,10 @@ export class AuthService {
   /** Request Center follows the same read/manage permission model as other CMS resources. */
   canViewRequestCenter(): boolean {
     return this.canView('request_center');
+  }
+
+  canViewRecentActivity(): boolean {
+    return this.isAdmin();
   }
 
   /**
