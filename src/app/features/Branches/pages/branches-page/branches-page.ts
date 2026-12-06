@@ -26,6 +26,17 @@ import { extractApiErrorMessage } from '../../../../shared/utils/api-error-messa
 import { ConfirmationPopUp } from '../../../../shared/Components/confirmation-pop-up/confirmation-pop-up';
 import { AuthService } from '../../../../core/services/auth.service';
 
+type BranchLocationField = 'country' | 'region' | 'city';
+type BranchFilterKey = BranchLocationField | 'accessibility';
+type BranchFilterOption = { label: string; value: string | null; nameAr?: string };
+
+const EMPTY_BRANCH_FILTERS: Record<BranchFilterKey, string | null> = {
+  country: null,
+  region: null,
+  city: null,
+  accessibility: null,
+};
+
 @Component({
   selector: 'app-branches-page',
   standalone: true,
@@ -60,79 +71,92 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   branchesLoadFailed = signal(false);
 
   // Table filters
-  selectedRegion = signal<string | null>(null);
-  selectedManager = signal<string | null>(null);
+  readonly selectedFilters = signal(EMPTY_BRANCH_FILTERS);
+  readonly first = signal(0);
   searchQuery = signal<string>('');
   showMobileFilters = signal(false);
 
-  readonly activeFilterCount = computed(() => {
-    let count = 0;
-    if (this.selectedRegion()) count++;
-    if (this.selectedManager()) count++;
-    return count;
+  readonly filterControls = computed<{ key: BranchFilterKey; options: BranchFilterOption[] }[]>(() => {
+    this.i18n.loadSeq();
+    const { country, region } = this.selectedFilters();
+    const branches = this.allBranches();
+    const inCountry = branches.filter((branch) => !country || this.locationFilterValue(branch, 'country') === country);
+    const inRegion = inCountry.filter((branch) => !region || this.locationFilterValue(branch, 'region') === region);
+
+    return [
+      { key: 'country', options: this.locationFilterOptions(branches, 'country') },
+      { key: 'region', options: this.locationFilterOptions(inCountry, 'region') },
+      { key: 'city', options: this.locationFilterOptions(inRegion, 'city') },
+      {
+        key: 'accessibility',
+        options: [
+          { label: this.i18n.t('branches.accessibility.all'), value: null },
+          { label: this.i18n.t('branches.accessibility.friendly'), value: 'friendly' },
+          { label: this.i18n.t('branches.accessibility.notMarked'), value: 'not-marked' },
+        ],
+      },
+    ];
   });
 
   readonly activeFilterChips = computed(() => {
-    this.i18n.loadSeq();
-    const chips: { key: string; label: string }[] = [];
-
-    if (this.selectedRegion()) {
-      const rOption = this.regionOptions().find(o => o.value === this.selectedRegion());
-      chips.push({
-        key: 'region',
-        label: `${this.i18n.t('branches.filter.region')}: ${rOption?.label ?? this.selectedRegion()}`
-      });
-    }
-
-    if (this.selectedManager()) {
-      chips.push({
-        key: 'manager',
-        label: `${this.i18n.t('branches.filter.manager')}: ${this.selectedManager()}`
-      });
-    }
-
-    return chips;
+    const selected = this.selectedFilters();
+    return this.filterControls().flatMap(({ key, options }) => {
+      const value = selected[key];
+      if (value === null) return [];
+      const label = options.find((option) => option.value === value)?.label ?? value;
+      return [{ key, label: `${this.i18n.t(`branches.filter.${key}`)}: ${label}` }];
+    });
   });
 
-  removeFilterChip(chip: { key: string; label: string }): void {
-    if (chip.key === 'region') {
-      this.selectedRegion.set(null);
-    } else if (chip.key === 'manager') {
-      this.selectedManager.set(null);
-    }
+  readonly activeFilterCount = computed(() => this.activeFilterChips().length);
+
+  setFilter(key: BranchFilterKey, value: string | null): void {
+    const selected = this.selectedFilters();
+    if (selected[key] === value) return;
+
+    const next = { ...selected, [key]: value };
+    if (key === 'country') next.region = null;
+    if (key === 'country' || key === 'region') next.city = null;
+    this.selectedFilters.set(next);
+    this.first.set(0);
   }
 
   clearFilters(): void {
-    this.selectedRegion.set(null);
-    this.selectedManager.set(null);
+    this.selectedFilters.set(EMPTY_BRANCH_FILTERS);
+    this.first.set(0);
+  }
+
+  setSearchQuery(value: string): void {
+    this.searchQuery.set(value);
+    this.first.set(0);
   }
 
   // Sort
   sortField = signal<keyof BranchRow | null>('locationName');
   sortOrder = signal<1 | -1>(-1); // Newest first by default
 
-  readonly regionOptions = computed(() => {
-    this.i18n.loadSeq();
-    const regions = new Map<string, string>();
-    for (const branch of this.allBranches()) {
-      const region = branch.region;
-      if (!region || (regions.has(region) && regions.get(region) !== region)) continue;
-      regions.set(region, this.localizedBranchText(region, branch.regionAr));
-    }
-    return [
-      { label: this.i18n.t('branches.region.all'), value: null },
-      ...Array.from(regions, ([value, label]) => ({ label, value })),
-    ];
-  });
+  private locationFilterValue(branch: BranchRow, field: BranchLocationField): string {
+    return branch[field]?.trim() || branch[`${field}Ar`]?.trim() || '';
+  }
 
-  // Manager names come from the data, so only the "all" entry is translated.
-  readonly managerOptions = computed(() => [
-    { label: this.i18n.t('branches.manager.all'), value: null as string | null },
-    ...Array.from(new Set(this.allBranches().map((b) => b.representativeName).filter(Boolean))).map((m) => ({
-      label: m,
-      value: m as string | null,
-    })),
-  ]);
+  private locationFilterOptions(branches: BranchRow[], field: BranchLocationField) {
+    const arabicNames = new Map<string, string>();
+    for (const branch of branches) {
+      const value = this.locationFilterValue(branch, field);
+      if (!value || arabicNames.get(value)) continue;
+      arabicNames.set(value, branch[`${field}Ar`]?.trim() ?? '');
+    }
+    const lang = this.i18n.lang();
+    return [
+      { label: this.i18n.t(`branches.${field}.all`), value: null },
+      ...Array.from(arabicNames, ([value, nameAr]) => ({
+        label: this.localizedBranchText(value, nameAr),
+        value,
+        nameAr,
+      }))
+        .sort((a, b) => a.label.localeCompare(b.label, lang)),
+    ];
+  }
 
   // Map state
   isMapLoading = false;
@@ -201,13 +225,13 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   readonly filteredBranches = computed(() => {
-    let rows = this.allBranches();
-
-    const region = this.selectedRegion();
-    if (region) rows = rows.filter(r => r.region === region);
-
-    const manager = this.selectedManager();
-    if (manager) rows = rows.filter(r => r.representativeName === manager);
+    const { country, region, city, accessibility } = this.selectedFilters();
+    let rows = this.allBranches().filter((branch) =>
+      (!country || this.locationFilterValue(branch, 'country') === country)
+      && (!region || this.locationFilterValue(branch, 'region') === region)
+      && (!city || this.locationFilterValue(branch, 'city') === city)
+      && (!accessibility || (branch.isPwdAvailable === true) === (accessibility === 'friendly')),
+    );
 
     const search = this.searchQuery().trim().toLocaleLowerCase();
     if (search) {

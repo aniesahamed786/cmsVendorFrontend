@@ -408,6 +408,10 @@
     margin-bottom: 1rem;
   }
 
+  &__active-filters {
+    margin-block-start: 0.75rem;
+  }
+
   &__toolbar-header {
     display: flex;
     flex-direction: column;
@@ -434,6 +438,29 @@
 
     @media (min-width: 768px) {
       width: auto;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+  }
+
+  &__column-heading {
+    display: grid;
+    grid-template-columns: 1rem auto 1rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+
+    > app-info-tip,
+    > p-sorticon {
+      display: flex;
+    }
+
+    > app-info-tip {
+      justify-self: end;
+    }
+
+    > p-sorticon {
+      justify-self: start;
     }
   }
 
@@ -472,6 +499,16 @@
     vertical-align: middle;
     color: var(--app-muted);
     cursor: help;
+  }
+}
+
+:host ::ng-deep .branches-page__column-heading .info-tip {
+  margin-inline-start: 0;
+}
+
+@media (min-width: 768px) {
+  .branches-page__table-wrapper td.branches-page__td-center {
+    text-align: center !important;
   }
 }
 

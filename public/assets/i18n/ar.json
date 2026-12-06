@@ -43,7 +43,7 @@
     }
   },
   "dashboard": {
-    "recentActivity": "النشاط الأخير",
+    "recentActivity": "النشاطات الأخيرة",
     "noRecentActivity": "لا يوجد نشاط حديث.",
     "viewHistory": "عرض السجل",
     "pendingRequests": "الطلبات قيد المراجعة",
@@ -1230,8 +1230,24 @@
     },
     "filter": {
       "status": "الحالة",
+      "country": "الدولة",
       "region": "المنطقة",
+      "city": "المدينة",
+      "accessibility": "إمكانية الوصول",
+      "search": "البحث حسب {{field}}",
+      "noMatches": "لا توجد خيارات مطابقة",
       "manager": "المدير"
+    },
+    "country": {
+      "all": "كل الدول"
+    },
+    "city": {
+      "all": "كل المدن"
+    },
+    "accessibility": {
+      "all": "كل الفروع",
+      "friendly": "مناسب لذوي الإعاقة",
+      "notMarked": "غير مناسب لذوي الإعاقة"
     },
     "status": {
       "all": "كل الحالات",

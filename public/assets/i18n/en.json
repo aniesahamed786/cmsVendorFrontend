@@ -1230,8 +1230,24 @@
     },
     "filter": {
       "status": "Status",
+      "country": "Country",
       "region": "Region",
+      "city": "City",
+      "accessibility": "Accessibility",
+      "search": "Search {{field}}",
+      "noMatches": "No matching options",
       "manager": "Manager"
+    },
+    "country": {
+      "all": "All Countries"
+    },
+    "city": {
+      "all": "All Cities"
+    },
+    "accessibility": {
+      "all": "All Branches",
+      "friendly": "PWD-friendly",
+      "notMarked": "Not PWD-friendly"
     },
     "status": {
       "all": "All Statuses",

@@ -119,7 +119,7 @@
       <div class="branches-page__toolbar-header">
         <h2 class="insight-card-title branches-page__toolbar-title">{{ 'branches.title' | translate }}</h2>
         <div class="branches-page__controls">
-          <app-search [value]="searchQuery()" (valueChange)="searchQuery.set($event)"></app-search>
+          <app-search [value]="searchQuery()" (valueChange)="setSearchQuery($event)"></app-search>
           <button type="button" class="app-filter-trigger-btn" [class.has-active]="activeFilterCount() > 0"
             (click)="showMobileFilters.set(true)">
             <i class="pi pi-filter"></i>
@@ -131,27 +131,20 @@
       </div>
 
       <div class="app-filters-row app-desktop-filters">
-        <div class="app-filter-group">
-          <label class="app-filter-label">{{ 'branches.filter.region' | translate }}<app-info-tip
-            [text]="'branches.tooltip.regionFilter' | translate" /></label>
-          <p-select [options]="regionOptions()" [ngModel]="selectedRegion()" (ngModelChange)="selectedRegion.set($event)"
-            optionLabel="label" optionValue="value" [placeholder]="'branches.filter.region' | translate" styleClass="branches-page__filter-select"
-            panelStyleClass="branches-page__filter-panel"></p-select>
-        </div>
+        <ng-container *ngTemplateOutlet="branchFilters; context: { prefix: 'desktop' }" />
       </div>
 
       @if (activeFilterChips().length > 0) {
-      <div class="app-table-active-filters">
-        <div class="app-table-chips">
-          @for (chip of activeFilterChips(); track chip.key) {
-          <span class="app-filter-chip">
-            {{ chip.label }}
-            <button type="button" class="app-chip-remove" (click)="removeFilterChip(chip)">
-              <i class="pi pi-times"></i>
-            </button>
-          </span>
-          }
-        </div>
+      <div class="app-table-chips branches-page__active-filters">
+        @for (chip of activeFilterChips(); track chip.key) {
+        <span class="app-filter-chip">
+          {{ chip.label }}
+          <button type="button" class="app-chip-remove" (click)="setFilter(chip.key, null)"
+            [attr.aria-label]="('common.clear' | translate) + ' ' + chip.label">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </span>
+        }
         <button type="button" class="app-btn-clear-all" (click)="clearFilters()">
           <i class="pi pi-times"></i>
           {{ 'common.clear' | translate }}
@@ -163,30 +156,57 @@
     <!-- Mobile Draggable Bottom Sheet Filters -->
     <app-bottom-sheet [(visible)]="showMobileFilters" [title]="'common.filters' | translate"
       [activeFilterCount]="activeFilterCount()" (cleared)="clearFilters()">
-      <div class="app-filter-group">
-        <label class="app-filter-label">{{ 'branches.filter.region' | translate }}<app-info-tip
-            [text]="'branches.tooltip.regionFilter' | translate" /></label>
-        <p-select [options]="regionOptions()" [ngModel]="selectedRegion()" (ngModelChange)="selectedRegion.set($event)"
-          optionLabel="label" optionValue="value" [showClear]="true" [placeholder]="'branches.filter.region' | translate" styleClass="branches-page__filter-select"
-          panelStyleClass="branches-page__filter-panel" appendTo="body"></p-select>
-      </div>
+      <ng-container *ngTemplateOutlet="branchFilters; context: { prefix: 'mobile' }" />
     </app-bottom-sheet>
+
+    <ng-template #branchFilters let-prefix="prefix">
+      @for (filter of filterControls(); track filter.key) {
+      @let controlId = 'branches-' + prefix + '-' + filter.key;
+      @let label = ('branches.filter.' + filter.key) | translate;
+      <div class="app-filter-group">
+        <label class="app-filter-label" [for]="controlId">
+          {{ label }}
+          @if (filter.key === 'region') {
+          <app-info-tip [text]="'branches.tooltip.regionFilter' | translate" />
+          }
+        </label>
+        <p-select [inputId]="controlId" [options]="filter.options" [ngModel]="selectedFilters()[filter.key]"
+          (ngModelChange)="setFilter(filter.key, $event)" optionLabel="label" optionValue="value"
+          [filter]="filter.key !== 'accessibility'" filterBy="label,value,nameAr" [resetFilterOnHide]="true"
+          [filterPlaceholder]="'branches.filter.search' | translate: { field: label }"
+          [ariaFilterLabel]="'branches.filter.search' | translate: { field: label }"
+          [emptyFilterMessage]="'branches.filter.noMatches' | translate"
+          [placeholder]="label" styleClass="branches-page__filter-select"
+          panelStyleClass="branches-page__filter-panel" appendTo="body" />
+      </div>
+      }
+    </ng-template>
 
     <!-- Table -->
     <div class="branches-page__table-wrapper">
-      <p-table [value]="tableRows()" [paginator]="!branchesLoading()" [rows]="10" [rowsPerPageOptions]="[5, 10, 20, 50]"
+      <p-table [value]="tableRows()" [paginator]="!branchesLoading()" [first]="first()" (onPage)="first.set($event.first)"
+        [rows]="10" [rowsPerPageOptions]="[5, 10, 20, 50]"
         paginatorDropdownAppendTo="body" styleClass="branches-page__table">
         <ng-template pTemplate="header">
           <tr>
             <th pSortableColumn="display.name">{{ 'branches.column.name' | translate }} <p-sortIcon field="display.name" /></th>
-            <th pSortableColumn="totalOffers">{{ 'branches.column.totalOffers' | translate }}<app-info-tip
-              [text]="'branches.tooltip.totalOffers' | translate" /> <p-sortIcon field="totalOffers" /></th>
+            <th pSortableColumn="totalOffers">
+              <span class="branches-page__column-heading">
+                <app-info-tip [text]="'branches.tooltip.totalOffers' | translate" />
+                <span>{{ 'branches.column.totalOffers' | translate }}</span>
+                <p-sortIcon field="totalOffers" />
+              </span>
+            </th>
             <th pSortableColumn="display.city">{{ 'branches.column.city' | translate }} <p-sortIcon field="display.city" /></th>
             <th pSortableColumn="display.region">{{ 'branches.column.region' | translate }} <p-sortIcon field="display.region" /></th>
             <th pSortableColumn="display.country">{{ 'branches.column.country' | translate }} <p-sortIcon field="display.country" /></th>
             <th pSortableColumn="display.manager">{{ 'branches.column.manager' | translate }} <p-sortIcon field="display.manager" /></th>
-            <th>{{ 'branches.column.action' | translate }}<app-info-tip
-              [text]="'branches.tooltip.actionMenu' | translate" /></th>
+            <th>
+              <span class="branches-page__column-heading">
+                <app-info-tip [text]="'branches.tooltip.actionMenu' | translate" />
+                <span>{{ 'branches.column.action' | translate }}</span>
+              </span>
+            </th>
           </tr>
         </ng-template>
 
@@ -203,7 +223,7 @@
                 role="img"></span>
               }
             </td>
-            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.totalOffers }}</td>
+            <td class="branches-page__detail-cell branches-page__td-center" (click)="navigateBranchDetail(branch.locationId)">{{ branch.totalOffers }}</td>
             <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.city }}</td>
             <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.region }}</td>
             <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.country }}</td>
@@ -222,7 +242,7 @@
         <ng-template pTemplate="loadingbody">
           <tr class="branches-page__row--skeleton">
             <td><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--name"></span></td>
-            <td><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--num"></span></td>
+            <td class="branches-page__td-center"><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--num"></span></td>
             <td><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--text"></span></td>
             <td><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--text"></span></td>
             <td><span class="app-skeleton branches-page__skeleton-cell branches-page__skeleton-cell--text"></span></td>
