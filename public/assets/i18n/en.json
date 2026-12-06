@@ -354,6 +354,7 @@
   },
   "requestCenter": {
     "title": "Request Center",
+    "profileEditTitle": "Profile Edit",
     "subtitle": "Manage and monitor all your request.",
     "cardTitle": "Request List",
     "searchPlaceholder": "Search requests...",

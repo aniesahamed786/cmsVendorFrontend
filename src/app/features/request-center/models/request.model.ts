@@ -34,6 +34,8 @@ export interface RequestRow {
   type: RequestType;
   actionType: RequestActionType;
   targetEntity: string;
+  /** Arabic counterpart of `targetEntity`, when the API has one. */
+  targetEntityAr: string | null;
   timestamp: string;
   date: Date;
   status: RequestStatus;

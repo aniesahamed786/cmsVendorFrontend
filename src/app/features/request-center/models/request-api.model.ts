@@ -35,6 +35,8 @@ export interface RequestSummaryResponse {
   entityType: ApiRequestEntityType;
   requestType: ApiRequestType;
   title: string;
+  /** Arabic name of the target entity (offer `title_ar`, branch `branch_name_ar`); null when none. */
+  titleAr?: string | null;
   status: ApiRequestStatus;
   updatedOn: string;
 }

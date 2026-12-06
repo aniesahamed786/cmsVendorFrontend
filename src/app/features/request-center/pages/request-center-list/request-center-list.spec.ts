@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -20,6 +21,7 @@ describe('RequestCenterList draft discard', () => {
     type: 'Offer',
     actionType: 'Created',
     targetEntity: 'Example offer',
+    targetEntityAr: null,
     timestamp: '',
     date: new Date('2026-01-01'),
     status: 'DRAFT',
@@ -86,5 +88,36 @@ describe('RequestCenterList draft discard', () => {
         detail: 'This request is no longer a draft.',
       }),
     );
+  });
+});
+
+describe('RequestCenterList target name', () => {
+  const lang = signal<'en' | 'ar'>('ar');
+  const row = (type: RequestRow['type'], targetEntityAr: string | null): RequestRow => ({
+    id: 'r', rowKey: 'r', type, actionType: 'Updated', targetEntity: 'English', targetEntityAr,
+    timestamp: '', date: new Date(), status: 'SUBMITTED', completed: false,
+  });
+  let page: RequestCenterList;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: MessageService, useValue: { add: () => {} } },
+        { provide: I18nService, useValue: { t: (key: string) => key, lang } },
+        { provide: AuthService, useValue: { isOnboarding: () => false } },
+        { provide: RequestCenterApiService, useValue: { getMetrics: () => EMPTY, list: () => EMPTY } },
+      ],
+    }).overrideComponent(RequestCenterList, { set: { template: '', imports: [] } });
+    page = TestBed.createComponent(RequestCenterList).componentInstance;
+  });
+
+  it('shows the Arabic name in Arabic, falling back to the title', () => {
+    lang.set('ar');
+    expect(page.targetName(row('Offer', 'عرض'))).toBe('عرض');
+    expect(page.targetName(row('Store', null))).toBe('English');
+    expect(page.targetName(row('Profile', null))).toBe('requestCenter.profileEditTitle');
+    lang.set('en');
+    expect(page.targetName(row('Offer', 'عرض'))).toBe('English');
   });
 });
