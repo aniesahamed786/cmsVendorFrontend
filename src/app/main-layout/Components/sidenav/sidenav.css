@@ -206,8 +206,10 @@ li:focus-within .sidenav-icon,
   }
 }
 
+/* Pass the card's height through both wrappers so the menu can scroll. */
 :host ::ng-deep .sidenav-card .p-card-body,
 :host ::ng-deep .sidenav-card .p-card-content {
+  height: 100%;
   padding: 0;
 }
 

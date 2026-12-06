@@ -1505,7 +1505,8 @@
         "titleRequired": "Ticket title is required",
         "ticketTypeRequired": "Ticket type is required",
         "categoryRequired": "Category is required for a suggestion",
-        "descriptionRequired": "Ticket description is required"
+        "descriptionRequired": "Ticket description is required",
+        "attachmentRequired": "Attach at least one file for a technical ticket."
       },
       "toast": {
         "failedSummary": "Ticket not created",

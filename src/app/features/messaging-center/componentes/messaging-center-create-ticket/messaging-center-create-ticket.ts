@@ -43,18 +43,21 @@ export class MessagingCenterCreateTicket {
   readonly attachmentNames = signal<string[]>([]);
 
   readonly showCategory = computed(() => this.ticketType() === 'Suggestion');
+  readonly attachmentRequired = computed(() => this.ticketType() === 'Technical');
   readonly submitted = signal(false);
   readonly titleMissing = computed(() => !this.title().trim());
   readonly typeMissing = computed(() => !this.ticketType());
   readonly categoryMissing = computed(() => this.showCategory() && !this.categoryId());
   readonly descriptionMissing = computed(() => !this.description().trim());
+  readonly attachmentMissing = computed(() => this.attachmentRequired() && !this.attachments().length);
 
   readonly invalid = computed(
     () =>
       this.titleMissing() ||
       this.typeMissing() ||
       this.categoryMissing() ||
-      this.descriptionMissing(),
+      this.descriptionMissing() ||
+      this.attachmentMissing(),
   );
 
   onTicketTypeChange(value: TicketCategory | null): void {

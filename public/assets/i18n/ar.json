@@ -1507,7 +1507,8 @@
         "titleRequired": "عنوان التذكرة مطلوب",
         "ticketTypeRequired": "نوع التذكرة مطلوب",
         "categoryRequired": "الفئة مطلوبة للاقتراح",
-        "descriptionRequired": "وصف التذكرة مطلوب"
+        "descriptionRequired": "وصف التذكرة مطلوب",
+        "attachmentRequired": "أرفق ملفًا واحدًا على الأقل للتذكرة التقنية."
       },
       "toast": {
         "failedSummary": "لم يتم إنشاء التذكرة",

@@ -57,8 +57,11 @@
 
             <!-- Attachments -->
             <div class="create-ticket__field create-ticket__field--full">
-                <label class="create-ticket__label">
+                <label class="create-ticket__label" for="ticket-attachments">
                     {{ 'messaging.create.attachments' | translate }}
+                    @if (attachmentRequired()) {
+                    <span class="create-ticket__required" aria-hidden="true">*</span>
+                    }
                 </label>
                 <label class="create-ticket__dropzone app-dropzone">
                     <i class="pi pi-cloud-upload create-ticket__dropzone-icon"></i>
@@ -69,8 +72,12 @@
                     <p class="create-ticket__dropzone-help">
                         {{ 'messaging.create.dropzoneHelp' | translate }}
                     </p>
-                    <input type="file" class="create-ticket__file-input" multiple (change)="onFilesSelected($event)" />
+                    <input id="ticket-attachments" type="file" class="create-ticket__file-input" multiple
+                        [required]="attachmentRequired()" (change)="onFilesSelected($event)" />
                 </label>
+                @if (submitted() && attachmentMissing()) {
+                <p class="create-ticket__error" role="alert">{{ 'messaging.create.error.attachmentRequired' | translate }}</p>
+                }
                 @if (attachmentNames().length) {
                 <ul class="create-ticket__file-list">
                     @for (name of attachmentNames(); track name) {
