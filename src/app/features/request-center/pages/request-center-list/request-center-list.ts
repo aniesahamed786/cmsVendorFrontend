@@ -466,6 +466,14 @@ export class RequestCenterList {
     return `requestCenter.value.${status.toLowerCase()}`;
   }
 
+  /** The "Target Entity" cell: the Arabic name in Arabic, else the request title. */
+  targetName(row: RequestRow): string {
+    if (this.i18n.lang() !== 'ar') return row.targetEntity;
+    // PROFILE requests carry a fixed English label (PROFILE_REQUEST_TITLE), not an entity name.
+    if (row.type === 'Profile') return this.i18n.t('requestCenter.profileEditTitle');
+    return row.targetEntityAr || row.targetEntity;
+  }
+
   typeKey(type: RequestRow['type']): string {
     return `requestCenter.type.${type.toLowerCase()}`;
   }

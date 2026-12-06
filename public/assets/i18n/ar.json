@@ -354,6 +354,7 @@
   },
   "requestCenter": {
     "title": "مركز الطلبات",
+    "profileEditTitle": "تعديل الملف الشخصي",
     "subtitle": "إدارة ومتابعة جميع طلباتك.",
     "cardTitle": "قائمة الطلبات",
     "searchPlaceholder": "ابحث في الطلبات...",

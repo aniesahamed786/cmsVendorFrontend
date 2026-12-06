@@ -36,6 +36,7 @@ export function toRequestRow(summary: RequestSummaryResponse): RequestRow {
     type: ENTITY_TO_TYPE[String(summary.entityType ?? '').toUpperCase()] ?? 'Offer',
     actionType: REQUEST_TO_ACTION[summary.requestType] ?? 'Created',
     targetEntity: summary.title,
+    targetEntityAr: summary.titleAr ?? null,
     timestamp: formatTimestamp(date),
     date,
     status,
