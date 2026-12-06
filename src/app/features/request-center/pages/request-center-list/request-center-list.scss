@@ -351,3 +351,8 @@
   width: calc(100% + 3rem) !important;
 }
 
+
+/* The request metrics show no description line — drop the shared tile's subtitle slot here only. */
+.request-center__stats ::ng-deep :is(.offer-tile__subtitle, .offer-tile__skeleton-subtitle) {
+  display: none;
+}

@@ -167,7 +167,7 @@
     "imageDesktop": "Desktop",
     "backToProfile": "Back to Profile",
     "saveAsDraft": "Save As Draft",
-    "updateChanges": "Update changes",
+    "updateChanges": "Submit Changes",
     "previewAriaLabel": "Mobile preview",
     "requestTitleFallback": "Vendor profile update",
     "toast": {
@@ -239,7 +239,7 @@
     "confirm": {
       "title": "Confirm Changes",
       "message": "Are you sure you want to update the vendor profile?",
-      "confirm": "Update Changes",
+      "confirm": "Submit Changes",
       "cancel": "Cancel"
     }
   },
@@ -362,20 +362,16 @@
     "empty": "No requests found.",
     "stats": {
       "pendingOffer": {
-        "label": "Pending Offer Request",
-        "hint": "Offers in pending state"
+        "label": "Pending Offer Request"
       },
       "pendingStore": {
-        "label": "Pending Store Request",
-        "hint": "Offers in draft stage"
+        "label": "Pending Store Request"
       },
       "pendingProfile": {
-        "label": "Pending Profile Request",
-        "hint": "Offers which are not active"
+        "label": "Pending Profile Request"
       },
       "rejected": {
-        "label": "Rejected Request",
-        "hint": "Currently active"
+        "label": "Rejected Request"
       }
     },
     "tabs": {
