@@ -70,12 +70,6 @@ export interface BranchFormModel {
   geoPoint: GeoPoint;
 }
  
-type LocationSettingsRow = SettingsLocation & {
-  country_ar?: string;
-  region_ar?: string;
-  city_ar?: string;
-};
- 
 export type BranchDraftPayload = Omit<BranchApiPayload, 'geoPoint'> & {
   geoPoint?: GeoPoint;
 };
@@ -146,41 +140,45 @@ export class BranchForm {
   private readonly resolvingCoordinates = signal(false);
   readonly locationPhoneError = signal(false);
 
-  private readonly locationSettings = signal<LocationSettingsRow[]>([]);
+  private readonly locationSettings = signal<SettingsLocation[]>([]);
   private readonly selectedCountry = signal<string>('Saudi Arabia');
   private readonly selectedRegion = signal<string>('');
   private incomingSettingsLocationId: string | undefined;
   private originalGoogleMapLink = '';
  
   readonly countryOptions = computed(() =>
-    [...new Set(this.locationSettings().map((l) => (l.country ?? '').trim()).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b))
-      .map((v) => ({ label: v, value: v })),
+    this.localizedLocationOptions(this.locationSettings(), 'country'),
   );
  
   readonly regionOptions = computed(() => {
     const country = this.selectedCountry();
-    const regions = this.locationSettings()
-      .filter((l) => !country || String(l.country ?? '').trim() === country)
-      .map((l) => (l.region ?? '').trim())
-      .filter(Boolean);
-    return [...new Set(regions)]
-      .sort((a, b) => a.localeCompare(b))
-      .map((v) => ({ label: v, value: v }));
+    const rows = this.locationSettings().filter((l) => !country || l.country?.trim() === country);
+    return this.localizedLocationOptions(rows, 'region');
   });
  
   readonly cityOptions = computed(() => {
     const country = this.selectedCountry();
     const region = this.selectedRegion();
-    const cities = this.locationSettings()
-      .filter((l) => !country || String(l.country ?? '').trim() === country)
-      .filter((l) => !region || String(l.region ?? '').trim() === region)
-      .map((l) => (l.city ?? '').trim())
-      .filter(Boolean);
-    return [...new Set(cities)]
-      .sort((a, b) => a.localeCompare(b))
-      .map((v) => ({ label: v, value: v }));
+    const rows = this.locationSettings().filter((l) =>
+      (!country || l.country?.trim() === country) && (!region || l.region?.trim() === region),
+    );
+    return this.localizedLocationOptions(rows, 'city');
   });
+
+  private localizedLocationOptions(rows: SettingsLocation[], field: 'country' | 'region' | 'city') {
+    const lang = this.i18n.lang();
+    const labels = new Map<string, string>();
+    for (const row of rows) {
+      const value = row[field]?.trim();
+      if (!value) continue;
+
+      // A location can span several rows. Prefer its first available Arabic label.
+      const label = lang === 'ar' ? row[`${field}_ar`]?.trim() || value : value;
+      if (!labels.has(value) || labels.get(value) === value) labels.set(value, label);
+    }
+    return Array.from(labels, ([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, lang));
+  }
  
   constructor() {
     this.branchForm = this.fb.group({

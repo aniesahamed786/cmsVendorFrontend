@@ -139,7 +139,7 @@
         }
       </div>
 
-      <div class="branch-form__field branch-form__col-2">
+      <div class="branch-form__field">
         <label class="branch-form__label">
           {{ 'branchForm.label.representativeName' | translate }}
         <app-info-tip [text]="'branchForm.tooltip.representativeName' | translate" />
@@ -148,12 +148,12 @@
           [placeholder]="'branchForm.placeholder.representativeName' | translate" />
       </div>
 
-      <div class="branch-form__field branch-form__col-2">
+      <div class="branch-form__field">
         <label class="branch-form__label">
           {{ 'branchForm.label.phoneNumber' | translate }}
         <app-info-tip [text]="'branchForm.tooltip.phoneNumber' | translate" />
         </label>
-        <input pInputText formControlName="phoneNumber" class="branch-form__input"
+        <input pInputText formControlName="phoneNumber" dir="ltr" class="branch-form__input branch-form__input--phone"
           [placeholder]="'branchForm.placeholder.phoneNumber' | translate"
           (input)="sanitizePhoneNumber($event)" maxlength="15" />
         @if (locationPhoneError()) {

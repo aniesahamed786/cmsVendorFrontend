@@ -123,6 +123,10 @@
   text-align: right;
 }
 
+:host-context(html[lang='ar']) .branch-form__input--phone {
+  text-align: right;
+}
+
 .branch-form__textarea {
   resize: vertical;
   min-height: 4.5rem;
