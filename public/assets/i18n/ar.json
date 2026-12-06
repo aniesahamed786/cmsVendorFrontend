@@ -1851,12 +1851,14 @@
     "permission": {
       "redemptionHistory": "عرض سجل الاستردادات",
       "analytics": "عرض التحليلات",
-      "manageBranches": "إدارة الفروع"
+      "manageBranches": "إدارة الفروع",
+      "messagingCenter": "مركز الرسائل"
     },
     "permissionSubtitle": {
       "redemptionHistory": "عرض الاستردادات",
       "analytics": "عرض التحليلات",
-      "manageBranches": "إدارة المواقع"
+      "manageBranches": "إدارة المواقع",
+      "messagingCenter": "عرض تذاكر التاجر وإنشاؤها والرد عليها"
     },
     "column": {
       "name": "الاسم",

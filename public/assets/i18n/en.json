@@ -1849,12 +1849,14 @@
     "permission": {
       "redemptionHistory": "View redemption history",
       "analytics": "View analytics",
-      "manageBranches": "Manage branches"
+      "manageBranches": "Manage branches",
+      "messagingCenter": "Messaging Center"
     },
     "permissionSubtitle": {
       "redemptionHistory": "View Redemptions",
       "analytics": "View Analytics",
-      "manageBranches": "Manage Locations"
+      "manageBranches": "Manage Locations",
+      "messagingCenter": "View, create, and reply to tickets for this vendor"
     },
     "column": {
       "name": "Name",

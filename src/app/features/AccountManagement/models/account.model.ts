@@ -19,6 +19,7 @@ export const SUBACCOUNT_PERMISSION_OPTIONS: SubaccountPermissionOption[] = [
   { key: 'redemptionHistory', value: 'cms_redemptions:read' },
   { key: 'analytics', value: 'cms_analytics:read' },
   { key: 'manageBranches', value: 'cms_locations:manage' },
+  { key: 'messagingCenter', value: 'cms_messaging_center:manage' },
 ];
 
 
