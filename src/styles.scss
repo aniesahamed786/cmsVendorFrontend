@@ -80,6 +80,12 @@ html[lang="ar"] {
     transform: scaleX(-1);
   }
 
+  /* PrimeNG flips its buttons for HTML dir="rtl". The CMS sets page direction in CSS. */
+  .p-paginator :is(.p-paginator-first-icon, .p-paginator-prev-icon,
+    .p-paginator-next-icon, .p-paginator-last-icon):not(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
   /* Ghawar ships no Arabic glyphs (all 7 OTFs are ~46KB, Latin-only), so Arabic
      falls through to a system Arabic face. Drop a Ghawar Arabic cut in front of
      this list when the foundry supplies one. */

@@ -4,6 +4,15 @@
 
 export type ApiRequestEntityType = 'OFFER' | 'STORE' | 'HIGHLIGHT' | 'PROFILE';
 export type ApiRequestType = 'CREATE' | 'UPDATE' | 'CANCEL';
+
+export interface BranchCancellationPreview {
+  offers: {
+    offerId: string;
+    title: string;
+    titleAr: string;
+    willDeactivate: boolean;
+  }[];
+}
 export type ApiRequestStatus =
   | 'DRAFT'
   | 'SUBMITTED'

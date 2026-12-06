@@ -1267,7 +1267,7 @@
       "branchLocations": "Displays registered branch locations and their redemption activity on the map.",
       "topPerformers": "Ranks branches based on the selected performance metric.",
       "regionFilter": "Display branches located within the selected region.",
-      "totalOffers": "Total number of offers assigned or available at this store.",
+      "totalOffers": "Counts all offers linked to this branch, including scheduled, expired, and inactive offers.",
       "actionMenu": "View the selected branch, request changes to it, or cancel it."
     }
   },
@@ -1801,6 +1801,14 @@
       "confirm": "Submit Request",
       "remarksLabel": "Remarks",
       "remarksPlaceholder": "Reason for cancelling this branch (optional)",
+      "preview": {
+        "title": "Linked offers",
+        "loading": "Checking linked offers…",
+        "empty": "No offers are linked to this branch.",
+        "error": "We couldn’t load the linked offers. Try again to see what approval would change.",
+        "deactivated": "Offer will be inactive after approval",
+        "branchRemoved": "This branch will be removed from the offer"
+      },
       "successSummary": "Cancel branch request submitted",
       "successDetail": "Request {{requestId}} was sent for admin review.",
       "offersDeactivated": "{{count}} offer(s) will be deactivated: {{titles}}"

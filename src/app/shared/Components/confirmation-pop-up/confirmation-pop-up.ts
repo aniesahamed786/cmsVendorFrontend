@@ -18,6 +18,7 @@ export class ConfirmationPopUp {
   confirmLabel = input('Confirm');
   cancelLabel = input('Cancel');
   loading = input(false);
+  confirmDisabled = input(false);
   /** When false, only the confirm button is shown (e.g. forced acknowledgement). */
   showCancel = input(true);
   dismissableMask = input(true);

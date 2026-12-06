@@ -19,6 +19,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toVendorMediaUrl } from '../../../../shared/utils/media-url';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
+import { Subscription } from 'rxjs';
+import { BranchCancellationPreview } from '../../../request-center/models/request-api.model';
 import { RequestCenterApiService } from '../../../request-center/services/request-center-api.service';
 import { extractApiErrorMessage } from '../../../../shared/utils/api-error-message';
 import { ConfirmationPopUp } from '../../../../shared/Components/confirmation-pop-up/confirmation-pop-up';
@@ -109,14 +111,19 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   sortField = signal<keyof BranchRow | null>('locationName');
   sortOrder = signal<1 | -1>(-1); // Newest first by default
 
-  // Region names come from the data (same values the Region column shows), so only "all" is translated.
-  readonly regionOptions = computed(() => [
-    { label: this.i18n.t('branches.region.all'), value: null as string | null },
-    ...Array.from(new Set(this.allBranches().map((b) => b.region).filter(Boolean))).map((r) => ({
-      label: r as string,
-      value: r as string | null,
-    })),
-  ]);
+  readonly regionOptions = computed(() => {
+    this.i18n.loadSeq();
+    const regions = new Map<string, string>();
+    for (const branch of this.allBranches()) {
+      const region = branch.region;
+      if (!region || (regions.has(region) && regions.get(region) !== region)) continue;
+      regions.set(region, this.localizedBranchText(region, branch.regionAr));
+    }
+    return [
+      { label: this.i18n.t('branches.region.all'), value: null },
+      ...Array.from(regions, ([value, label]) => ({ label, value })),
+    ];
+  });
 
   // Manager names come from the data, so only the "all" entry is translated.
   readonly managerOptions = computed(() => [
@@ -175,8 +182,9 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
               styleClass: 'p-menuitem-danger',
               command: () => {
                 if (!row) return;
-                this.cancelRemarks.set('');
                 this.cancelTarget.set(row);
+                this.cancelRemarks.set('');
+                this.loadCancellationPreview();
               },
             },
           ]
@@ -238,8 +246,23 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   // `rowData ? bodyTemplate : loadingBodyTemplate` per row, so each null draws
   // the loadingbody skeleton row while the header and table chrome stay real.
   readonly tableRows = computed(() =>
-    this.branchesLoading() ? new Array(5).fill(null) : this.filteredBranches()
+    this.branchesLoading() ? new Array(5).fill(null) : this.filteredBranches().map((branch) => ({
+      ...branch,
+      display: {
+        name: this.localizedBranchText(branch.locationName, branch.locationNameAr),
+        city: this.localizedBranchText(branch.city, branch.cityAr),
+        region: this.localizedBranchText(branch.region, branch.regionAr),
+        country: this.localizedBranchText(branch.country, branch.countryAr),
+        manager: this.localizedBranchText(branch.representativeName, branch.representativeNameAr),
+      },
+    })),
   );
+
+  protected localizedBranchText(english?: string, arabic?: string): string {
+    const en = english?.trim() ?? '';
+    const ar = arabic?.trim() ?? '';
+    return this.i18n.lang() === 'ar' ? ar || en : en || ar;
+  }
 
   constructor() {
     effect(() => {
@@ -283,6 +306,7 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
           .map(branch => ({
             id: branch.locationId,
             name: branch.locationName,
+            nameAr: branch.locationNameAr,
             redemptions: branch.totalRedemptions ?? 0,
           }));
         this.topPerformers.set(performers);
@@ -306,6 +330,7 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.cancellationPreviewRequest?.unsubscribe();
     try { this.resizeObserver?.disconnect(); } catch {}
     this.resizeObserver = null;
     for (const m of this.markers) {
@@ -663,15 +688,43 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
   readonly cancelTarget = signal<BranchRow | null>(null);
   readonly cancelRemarks = signal('');
   readonly cancelling = signal(false);
+  readonly cancellationPreview = signal<
+    { status: 'idle' | 'loading' | 'error' } | ({ status: 'ready' } & BranchCancellationPreview)
+  >({ status: 'idle' });
+  private cancellationPreviewRequest?: Subscription;
 
   readonly cancelMessage = computed(() => {
     this.i18n.loadSeq();
     return this.i18n.t('branchActions.cancel.message', { name: this.cancelTarget()?.locationName ?? '' });
   });
 
-  confirmCancelBranch(): void {
+  loadCancellationPreview(): void {
     const branch = this.cancelTarget();
     if (!branch || this.cancelling()) return;
+
+    this.cancellationPreviewRequest?.unsubscribe();
+    this.cancellationPreview.set({ status: 'loading' });
+    this.cancellationPreviewRequest = this.requestApi.previewBranchCancellation(branch.locationId)
+      .subscribe({
+        next: ({ offers }) => this.cancellationPreview.set({ status: 'ready', offers }),
+        error: () => this.cancellationPreview.set({ status: 'error' }),
+      });
+  }
+
+  closeCancelDialog(): void {
+    if (this.cancelling()) return;
+    this.cancellationPreviewRequest?.unsubscribe();
+    this.cancellationPreview.set({ status: 'idle' });
+    this.cancelTarget.set(null);
+  }
+
+  cancellationOfferTitle(offer: BranchCancellationPreview['offers'][number]): string {
+    return (this.i18n.lang() === 'ar' ? offer.titleAr || offer.title : offer.title || offer.titleAr) || offer.offerId;
+  }
+
+  confirmCancelBranch(): void {
+    const branch = this.cancelTarget();
+    if (!branch || this.cancelling() || this.cancellationPreview().status === 'loading') return;
 
     this.cancelling.set(true);
     this.requestApi
@@ -687,7 +740,7 @@ export class BranchesPage implements OnInit, AfterViewInit, OnDestroy {
       .subscribe({
         next: (res) => {
           this.cancelling.set(false);
-          this.cancelTarget.set(null);
+          this.closeCancelDialog();
           const offers = res.cancellationImpact?.offersDeactivated ?? [];
           const detail = [this.i18n.t('branchActions.cancel.successDetail', { requestId: res.requestId })];
           if (offers.length) {

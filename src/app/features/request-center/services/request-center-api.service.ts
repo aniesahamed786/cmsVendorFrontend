@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
+  BranchCancellationPreview,
   CreateRequestPayload,
   ListRequestsQuery,
   PaginatedRequestsResponse,
@@ -67,6 +68,12 @@ export class RequestCenterApiService {
   /** GET /cmsVendor/requests/metrics — KPI card counts for the authenticated vendor. */
   getMetrics(): Observable<RequestMetricsResponse> {
     return this.http.get<RequestMetricsResponse>(`${this.baseUrl}/metrics`);
+  }
+
+  previewBranchCancellation(locationId: string): Observable<BranchCancellationPreview> {
+    return this.http.get<BranchCancellationPreview>(
+      `${this.baseUrl}/branch-cancellation-preview/${encodeURIComponent(locationId)}`,
+    );
   }
 
   /** GET /cmsVendor/requests — paginated, vendor-scoped list for the Request-Center table. */

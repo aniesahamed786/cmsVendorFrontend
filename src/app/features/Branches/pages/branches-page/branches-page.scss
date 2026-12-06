@@ -16,6 +16,63 @@
   }
 
   /* Cancel branch dialog — projected into app-confirmation-pop-up */
+  &__cancel-preview {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
+
+    h3 {
+      margin: 0;
+      color: var(--app-text);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      color: var(--app-muted);
+      font-size: 0.875rem;
+    }
+  }
+
+  &__cancel-offers {
+    width: 100%;
+    max-block-size: 12rem;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+  }
+
+  &__cancel-offer {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    text-align: start;
+
+    & + & {
+      border-block-start: 1px solid var(--app-border);
+    }
+  }
+
+  &__cancel-offer-name {
+    color: var(--app-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__cancel-offer-outcome {
+    color: var(--app-muted);
+
+    &--danger {
+      color: var(--app-danger);
+    }
+  }
+
   &__cancel-label {
     display: block;
     margin: 1rem 0 0.5rem;
@@ -377,6 +434,21 @@
 
     @media (min-width: 768px) {
       width: auto;
+    }
+  }
+
+  &__detail-cell,
+  &__row-title {
+    cursor: pointer;
+  }
+
+  &__row-title {
+    color: inherit;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--app-primary);
+      text-decoration: underline;
     }
   }
 

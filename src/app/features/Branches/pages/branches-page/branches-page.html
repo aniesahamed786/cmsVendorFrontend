@@ -101,7 +101,7 @@
             <div class="branches-page__performer-icon">
               <i class="pi pi-shop"></i>
             </div>
-            <span class="branches-page__performer-name">{{ performer.name }}</span>
+            <span class="branches-page__performer-name"><bdi>{{ localizedBranchText(performer.name, performer.nameAr) }}</bdi></span>
           </div>
           <div class="branches-page__performer-stats">
             <span class="branches-page__performer-score">{{ animatedCount('perf-' + performer.id) }}</span>
@@ -178,13 +178,13 @@
         paginatorDropdownAppendTo="body" styleClass="branches-page__table">
         <ng-template pTemplate="header">
           <tr>
-            <th pSortableColumn="name">{{ 'branches.column.name' | translate }} <p-sortIcon field="name" /></th>
+            <th pSortableColumn="display.name">{{ 'branches.column.name' | translate }} <p-sortIcon field="display.name" /></th>
             <th pSortableColumn="totalOffers">{{ 'branches.column.totalOffers' | translate }}<app-info-tip
               [text]="'branches.tooltip.totalOffers' | translate" /> <p-sortIcon field="totalOffers" /></th>
-            <th pSortableColumn="city">{{ 'branches.column.city' | translate }} <p-sortIcon field="city" /></th>
-            <th pSortableColumn="region">{{ 'branches.column.region' | translate }} <p-sortIcon field="region" /></th>
-            <th pSortableColumn="country">{{ 'branches.column.country' | translate }} <p-sortIcon field="country" /></th>
-            <th pSortableColumn="manager">{{ 'branches.column.manager' | translate }} <p-sortIcon field="manager" /></th>
+            <th pSortableColumn="display.city">{{ 'branches.column.city' | translate }} <p-sortIcon field="display.city" /></th>
+            <th pSortableColumn="display.region">{{ 'branches.column.region' | translate }} <p-sortIcon field="display.region" /></th>
+            <th pSortableColumn="display.country">{{ 'branches.column.country' | translate }} <p-sortIcon field="display.country" /></th>
+            <th pSortableColumn="display.manager">{{ 'branches.column.manager' | translate }} <p-sortIcon field="display.manager" /></th>
             <th>{{ 'branches.column.action' | translate }}<app-info-tip
               [text]="'branches.tooltip.actionMenu' | translate" /></th>
           </tr>
@@ -193,7 +193,7 @@
         <ng-template pTemplate="body" let-branch>
           <tr>
             <td>
-              <span class="branches-page__row-title" (click)="navigateBranchDetail(branch.locationId)">{{ branch.locationName }}</span>
+              <a class="branches-page__row-title" [routerLink]="['/branches', 'view', branch.locationId]">{{ branch.display.name }}</a>
               @if (branch.isPwdAvailable) {
               <span class="app-svg-icon branches-page__pwd-icon"
                 [style.webkitMaskImage]="'url(assets/svg/PWD/PWD.svg)'"
@@ -203,11 +203,11 @@
                 role="img"></span>
               }
             </td>
-            <td (click)="navigateBranchDetail(branch.locationId)">{{ branch.totalOffers }}</td>
-            <td (click)="navigateBranchDetail(branch.locationId)">{{ branch.city }}</td>
-            <td (click)="navigateBranchDetail(branch.locationId)">{{ branch.region }}</td>
-            <td (click)="navigateBranchDetail(branch.locationId)">{{ branch.country }}</td>
-            <td (click)="navigateBranchDetail(branch.locationId)">{{ branch.representativeName }}</td>
+            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.totalOffers }}</td>
+            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.city }}</td>
+            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.region }}</td>
+            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.country }}</td>
+            <td class="branches-page__detail-cell" (click)="navigateBranchDetail(branch.locationId)">{{ branch.display.manager }}</td>
             <td class="branches-page__td-center">
               <button class="branches-page__action-btn" type="button" (click)="selectedRow.set(branch); openRowMenu(menu, $event)">
                 <i class="pi pi-ellipsis-v"></i>
@@ -276,8 +276,39 @@
     [cancelLabel]="'common.cancel' | translate"
     confirmVariant="danger"
     [loading]="cancelling()"
+    [confirmDisabled]="cancellationPreview().status === 'loading'"
     (confirm)="confirmCancelBranch()"
-    (cancel)="!cancelling() && cancelTarget.set(null)">
+    (cancel)="closeCancelDialog()">
+    @if (cancelTarget()) {
+      @let preview = cancellationPreview();
+      <section class="branches-page__cancel-preview" aria-labelledby="branch-cancel-offers">
+        <h3 id="branch-cancel-offers">{{ 'branchActions.cancel.preview.title' | translate }}</h3>
+        @if (preview.status === 'loading') {
+          <p role="status">{{ 'branchActions.cancel.preview.loading' | translate }}</p>
+        } @else if (preview.status === 'error') {
+          <p role="alert">{{ 'branchActions.cancel.preview.error' | translate }}</p>
+          <app-button variant="outline" icon="pi pi-refresh" [disabled]="cancelling()" (click)="loadCancellationPreview()">
+            {{ 'common.tryAgain' | translate }}
+          </app-button>
+        } @else if (preview.status === 'ready') {
+          @if (preview.offers.length) {
+            <ul class="branches-page__cancel-offers" role="list">
+              @for (offer of preview.offers; track offer.offerId) {
+                <li class="branches-page__cancel-offer">
+                  <span class="branches-page__cancel-offer-name"><bdi>{{ cancellationOfferTitle(offer) }}</bdi></span>
+                  <span class="branches-page__cancel-offer-outcome"
+                    [class.branches-page__cancel-offer-outcome--danger]="offer.willDeactivate">
+                    {{ (offer.willDeactivate ? 'branchActions.cancel.preview.deactivated' : 'branchActions.cancel.preview.branchRemoved') | translate }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>{{ 'branchActions.cancel.preview.empty' | translate }}</p>
+          }
+        }
+      </section>
+    }
     <label class="branches-page__cancel-label" for="branch-cancel-remarks">{{ 'branchActions.cancel.remarksLabel' | translate }}</label>
     <textarea id="branch-cancel-remarks" pInputTextarea rows="3" class="branches-page__cancel-remarks"
       [ngModel]="cancelRemarks()" (ngModelChange)="cancelRemarks.set($event)"

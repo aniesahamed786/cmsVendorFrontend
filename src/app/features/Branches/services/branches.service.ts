@@ -13,6 +13,7 @@ export interface BranchKPIs {
 export interface TopPerformer {
   id: string;
   name: string;
+  nameAr: string;
   redemptions: number;
 }
 
