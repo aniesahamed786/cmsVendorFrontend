@@ -1059,6 +1059,15 @@ form label:has(~ .app-dropzone--invalid) {
   font-weight: 600;
 }
 
+/* Two-option selects (e.g. Single/Collective): a shaded hover row next to the
+   selected row reads as a second selection, so hover/focus only tints the text
+   — same cue as .app-segmented__btn:hover. */
+.app-choice-panel .p-select-option:not(.p-select-option-selected):hover,
+.app-choice-panel .p-select-option.p-focus:not(.p-select-option-selected) {
+  background: transparent !important;
+  color: var(--app-primary) !important;
+}
+
 /* Chips shown for multiselect selections and tag chips */
 .p-multiselect-chip,
 .p-chip {
