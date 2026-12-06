@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, computed, input, output, signal } from '@angular/core';
+import { Component, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Table } from 'primeng/table';
 import { PrimeUIModules } from '../../../../core/prime.import';
 import { Button } from '../../../../shared/Components/button/button';
 import { OfferTile } from '../../../../shared/Components/offer-tile/offer-tile';
+import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
+import { redemptionTransactionTypeKeys } from '../../models/redemption.model';
 import {
   DraftBranch,
   DraftCatalogue,
@@ -49,10 +51,15 @@ export class RedemptionUploadPreview {
   readonly submitRows = output<void>();
   readonly cancel = output<void>();
 
-  readonly transactionTypeOptions: SelectOption[] = [
-    { label: 'Single Transaction', value: 'SINGLE' },
-    { label: 'Collective Transaction', value: 'COLLECTIVE' },
-  ];
+  private readonly i18n = inject(I18nService);
+
+  readonly transactionTypeOptions = computed<SelectOption[]>(() => {
+    this.i18n.loadSeq();
+    return Object.entries(redemptionTransactionTypeKeys).map(([value, key]) => ({
+      value,
+      label: this.i18n.t(key),
+    }));
+  });
 
   readonly offerOptions = computed<SelectOption[]>(() =>
     this.catalogue().offers.map((o) => ({ label: o.title, value: o.offerId })),

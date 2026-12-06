@@ -16,6 +16,7 @@ import { SystemLogService } from '../../../recent-activities/services/system-log
 import { createCountUp } from '../../../../shared/animation/count-up';
 import { environment } from '../../../../../environments/environment';
 import { I18nService } from '../../../../shared/i18n/i18n.service';
+import { formatTableTimestamp } from '../../../../shared/i18n/format-table-timestamp';
 import { VendorProfileService } from '../../../Profile/pages/vendor-profile.service';
 import { VendorProfileApi } from '../../../Profile/models/vendor-profile-request.mapper';
 
@@ -98,6 +99,10 @@ export class DashboardPage implements OnInit {
   /** Template helpers — labels are i18n keys so a language switch re-renders them. */
   readonly entityKey = entityKey;
   readonly activityKey = activityKey;
+
+  formatActivityTimestamp(timestamp: string): string {
+    return formatTableTimestamp(timestamp, this.i18n.lang());
+  }
 
   recentActivities = signal<ActivityRow[]>([]);
   activityLoading = signal(true);

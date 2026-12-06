@@ -1,6 +1,6 @@
 import { Component, Signal, computed, signal } from '@angular/core';
 import { openRowMenu } from '../../../../shared/utils/row-menu';
-import { CommonModule, formatDate } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PrimeUIModules } from '../../../../core/prime.import';
@@ -24,7 +24,7 @@ interface Offer {
 }
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { inject, LOCALE_ID } from '@angular/core';
+import { inject } from '@angular/core';
 import { Button } from '../../../../shared/Components/button/button';
 import { AppSearch } from '../../../../shared/Components/app-search/app-search';
 import { AppBottomSheet } from '../../../../shared/Components/app-bottom-sheet/app-bottom-sheet';
@@ -66,7 +66,13 @@ export class Offers implements OnInit {
   private readonly offerListService = inject(OfferListService);
   private readonly requestApi = inject(RequestCenterApiService);
   private readonly messageService = inject(MessageService);
-  private readonly locale = inject(LOCALE_ID);
+  private readonly dateFormatter = computed(() => new Intl.DateTimeFormat(this.i18n.locale(), {
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }));
 
   readonly showMobileFilters = signal(false);
 
@@ -216,7 +222,7 @@ export class Offers implements OnInit {
     if (expiryFrom) {
       chips.push({
         key: 'expiryFrom',
-        label: this.i18n.t('offers.filter.expiresFromChip', { value: this.formatChipDate(expiryFrom) }),
+        label: this.i18n.t('offers.filter.expiresFromChip', { value: this.formatOfferDate(expiryFrom) }),
       });
     }
 
@@ -224,7 +230,7 @@ export class Offers implements OnInit {
     if (expiryTo) {
       chips.push({
         key: 'expiryTo',
-        label: this.i18n.t('offers.filter.expiresToChip', { value: this.formatChipDate(expiryTo) }),
+        label: this.i18n.t('offers.filter.expiresToChip', { value: this.formatOfferDate(expiryTo) }),
       });
     }
 
@@ -271,8 +277,8 @@ export class Offers implements OnInit {
     this.applyFilters();
   }
 
-  private formatChipDate(date: Date): string {
-    return formatDate(date, 'MMM d, y', this.locale);
+  formatOfferDate(date: Date | null | undefined): string {
+    return date && Number.isFinite(date.getTime()) ? this.dateFormatter().format(date) : '—';
   }
 
   applyFilters(): void {

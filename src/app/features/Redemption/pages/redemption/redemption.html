@@ -24,7 +24,7 @@
           <label class="redemption-form__label">{{ 'redemption.label.transactionType' | translate }} <span
               class="redemption-form__required">*</span></label>
           <!-- focusOnHover off: PrimeNG leaves the last-hovered row shaded, which reads as a second selection with only two options. -->
-          <p-select formControlName="transactionType" [options]="transactionTypes" optionLabel="label"
+          <p-select formControlName="transactionType" [options]="transactionTypes()" optionLabel="label"
             optionValue="value" [focusOnHover]="false" styleClass="redemption-form__field--full redemption-form__field"
             panelStyleClass="redemption-form__overlay-panel app-choice-panel"></p-select>
           @if (redemptionForm.get('transactionType')?.touched && redemptionForm.get('transactionType')?.hasError('required')) {

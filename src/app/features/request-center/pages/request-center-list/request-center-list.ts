@@ -10,6 +10,7 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { PrimeUIModules } from '../../../../core/prime.import';
 import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
+import { formatTableTimestamp } from '../../../../shared/i18n/format-table-timestamp';
 import { ConfirmationPopUp } from '../../../../shared/Components/confirmation-pop-up/confirmation-pop-up';
 import { Button } from '../../../../shared/Components/button/button';
 import { AppBottomSheet } from '../../../../shared/Components/app-bottom-sheet/app-bottom-sheet';
@@ -464,6 +465,10 @@ export class RequestCenterList {
 
   statusKey(status: RequestStatus): string {
     return `requestCenter.value.${status.toLowerCase()}`;
+  }
+
+  formatTimestamp(row: RequestRow): string {
+    return this.i18n.lang() === 'ar' ? formatTableTimestamp(row.date, 'ar') : row.timestamp;
   }
 
   /** The "Target Entity" cell: the Arabic name in Arabic, else the request title. */

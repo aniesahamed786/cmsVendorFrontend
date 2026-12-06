@@ -54,24 +54,9 @@ export function activityKey(action: string | null | undefined): string {
   return ACTIVITY_KEYS[action] ?? titleCase(action);
 }
 
-export function formatTimestamp(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  const datePart = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: '2-digit',
-    year: 'numeric',
-  });
-  const timePart = date
-    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
-    .toLowerCase();
-  return `${datePart} | ${timePart}`;
-}
-
 export function toActivityRow(entry: SystemLogEntry): ActivityRow {
   return {
-    timestamp: formatTimestamp(entry.createdAt),
+    timestamp: entry.createdAt,
     entityType: entry.entityType ?? '',
     action: entry.action ?? '',
     title: entry.title || '',

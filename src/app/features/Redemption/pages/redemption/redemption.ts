@@ -28,6 +28,7 @@ import {
   RecordRedemptionPayload,
   RedemptionRow,
   RedemptionTransactionType,
+  redemptionTransactionTypeKeys,
 } from '../../models/redemption.model';
 import {
   RedemptionCatalogueService,
@@ -77,10 +78,13 @@ export class Redemption {
 
   redemptionForm: FormGroup;
 
-  transactionTypes = [
-    { label: 'Single Transaction', value: 'SINGLE' },
-    { label: 'Collective Transaction', value: 'COLLECTIVE' },
-  ];
+  readonly transactionTypes = computed<SelectOption[]>(() => {
+    this.i18n.loadSeq();
+    return Object.entries(redemptionTransactionTypeKeys).map(([value, key]) => ({
+      value,
+      label: this.i18n.t(key),
+    }));
+  });
 
   private readonly activeOffers = signal<ActiveStoreOffer[]>([]);
   private readonly offerLocations = signal<OfferLocation[]>([]);
@@ -164,7 +168,7 @@ export class Redemption {
       : this.redemptions().map((r) => ({
           ...r,
           offer: this.catalogueApi.localized(r.offerTitle, r.offerTitleAr),
-          type: this.transactionTypes.find((t) => t.value === r.transactionType)?.label ?? '—',
+          type: this.transactionTypes().find((t) => t.value === r.transactionType)?.label ?? '—',
           transactionDate: this.formatDate(r.transactionDate),
           startDate: this.formatDate(r.startDate),
           endDate: this.formatDate(r.endDate),

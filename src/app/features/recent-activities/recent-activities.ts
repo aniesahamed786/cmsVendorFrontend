@@ -9,6 +9,7 @@ import { AppSearch } from '../../shared/Components/app-search/app-search';
 import { AppBottomSheet } from '../../shared/Components/app-bottom-sheet/app-bottom-sheet';
 import { I18nService } from '../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../shared/i18n/translate.pipe';
+import { formatTableTimestamp } from '../../shared/i18n/format-table-timestamp';
 import { ApiRequestEntityType } from '../request-center/models/request-api.model';
 import { ActivityRow, activityKey, entityKey, toActivityPage } from './models/system-log.mapper';
 import { SystemLogAction, SystemLogSortOrder } from './models/system-log.model';
@@ -29,6 +30,10 @@ export class RecentActivities implements OnInit {
   /** Template helpers — labels are i18n keys so a language switch re-renders them. */
   readonly entityKey = entityKey;
   readonly activityKey = activityKey;
+
+  formatTimestamp(timestamp: string): string {
+    return formatTableTimestamp(timestamp, this.i18n.lang());
+  }
 
   showMobileFilters = signal(false);
 

@@ -77,7 +77,7 @@
 
         <ng-template pTemplate="body" let-row>
           <tr>
-            <td>{{ row.timestamp }}</td>
+            <td><bdi>{{ formatActivityTimestamp(row.timestamp) }}</bdi></td>
             <td>{{ entityKey(row.entityType) | translate }}</td>
             <td>
               {{ row.title || (entityKey(row.entityType) | translate) }}

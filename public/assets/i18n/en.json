@@ -1332,6 +1332,10 @@
       "title": "Redemption List",
       "searchPlaceholder": "Search by offer, badge, mobile or membership ID"
     },
+    "transactionType": {
+      "single": "Single Transaction",
+      "collective": "Collective Transaction"
+    },
     "filter": {
       "single": "Single",
       "collective": "Collective"

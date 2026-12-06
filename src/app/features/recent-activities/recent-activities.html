@@ -127,7 +127,7 @@
 
       <ng-template pTemplate="body" let-row>
         <tr>
-          <td>{{ row.timestamp }}</td>
+          <td>{{ formatTimestamp(row.timestamp) }}</td>
           <td><span class="recent-activities__row-title">{{ activityKey(row.action) | translate: { type: (entityKey(row.entityType) | translate) } }}</span></td>
           <td>{{ row.performedBy }}</td>
           <td>

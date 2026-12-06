@@ -90,7 +90,7 @@
           </td>
 
           <td>
-            <p-select [options]="transactionTypeOptions" optionLabel="label" optionValue="value"
+            <p-select [options]="transactionTypeOptions()" optionLabel="label" optionValue="value"
               [ngModel]="draft.transactionType" (ngModelChange)="onEdit(draft, 'transactionType', $event)"
               [focusOnHover]="false" appendTo="body" styleClass="upload-preview__control"
               panelStyleClass="upload-preview__panel app-choice-panel"></p-select>

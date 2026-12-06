@@ -138,7 +138,7 @@
             <td>{{ typeKey(row.type) | translate }}</td>
             <td>{{ actionTypeKey(row.actionType) | translate }}</td>
             <td>{{ targetName(row) }}</td>
-            <td>{{ row.timestamp }}</td>
+            <td>{{ formatTimestamp(row) }}</td>
             <td><span [class]="statusClass(row.status)">{{ statusKey(row.status) | translate }}</span></td>
             <td>
               <button type="button" class="request-center__row-action"
@@ -213,7 +213,7 @@
           </div>
 
           <div class="request-center__ticket-title">{{ targetName(row) }}</div>
-          <div class="request-center__ticket-time">{{ row.timestamp }}</div>
+          <div class="request-center__ticket-time">{{ formatTimestamp(row) }}</div>
         </div>
         } @empty {
         <div class="request-center__empty">

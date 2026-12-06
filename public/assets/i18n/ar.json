@@ -1334,6 +1334,10 @@
       "title": "قائمة الاستردادات",
       "searchPlaceholder": "ابحث بالعرض أو رقم البطاقة أو الجوال أو رقم العضوية"
     },
+    "transactionType": {
+      "single": "عملية فردية",
+      "collective": "عملية جماعية"
+    },
     "filter": {
       "single": "فردي",
       "collective": "جماعي"

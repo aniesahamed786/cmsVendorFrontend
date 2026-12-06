@@ -203,8 +203,8 @@
               <span>{{ availabilityKey(row.availability) | translate }}</span>
             </span>
           </td>
-          <td>{{ row.startDate | date: 'MMM d, y' }}</td>
-          <td>{{ row.expirationDate | date: 'MMM d, y' }}</td>
+          <td>{{ formatOfferDate(row.startDate) }}</td>
+          <td>{{ formatOfferDate(row.expirationDate) }}</td>
           <td>
             <p-tag [value]="valueKey(row.status) | translate"
               class="app-status-tag app-status-tag--{{ row.status.toLowerCase() }}" [rounded]="true" />
@@ -297,9 +297,9 @@
     }
     <p class="offers__renew-summary">
       {{ 'offers.column.expirationDate' | translate }}:
-      <span>{{ renewTarget()?.expirationDate | date: 'MMM d, y' }}</span>
+      <span>{{ formatOfferDate(renewTarget()?.expirationDate) }}</span>
       <i class="pi pi-arrow-right" aria-hidden="true"></i>
-      <strong>{{ (renewNewExpiry() | date: 'MMM d, y') ?? '—' }}</strong>
+      <strong>{{ formatOfferDate(renewNewExpiry()) }}</strong>
     </p>
   </div>
 </app-confirmation-pop-up>

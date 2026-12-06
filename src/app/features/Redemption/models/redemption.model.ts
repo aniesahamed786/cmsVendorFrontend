@@ -30,6 +30,11 @@ export interface BulkUploadResponse {
 }
 
 export type RedemptionTransactionType = 'SINGLE' | 'COLLECTIVE';
+
+export const redemptionTransactionTypeKeys: Record<RedemptionTransactionType, string> = {
+  SINGLE: 'redemption.transactionType.single',
+  COLLECTIVE: 'redemption.transactionType.collective',
+};
 interface RedemptionPayloadBase {
   totalAmountIncVat: number;
   totalAmountPaid: number;

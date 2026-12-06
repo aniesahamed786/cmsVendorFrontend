@@ -14,6 +14,7 @@ import { Button } from '../../../../shared/Components/button/button';
 import { ConfirmationPopUp } from '../../../../shared/Components/confirmation-pop-up/confirmation-pop-up';
 import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
+import { formatTableTimestamp } from '../../../../shared/i18n/format-table-timestamp';
 import { extractApiErrorMessage } from '../../../../shared/utils/api-error-message';
 import { AccountStatus, AccountType, ResetPasswordResponse, VendorAccount } from '../../models/account.model';
 import { AccountsService } from '../../services/accounts.service';
@@ -317,17 +318,6 @@ export class AccountManagementPage implements OnInit {
   }
 
   formatLastLogin(iso: string | null): string {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '—';
-    const datePart = date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: '2-digit',
-      year: 'numeric',
-    });
-    const timePart = date
-      .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
-      .toLowerCase();
-    return `${datePart} | ${timePart}`;
+    return formatTableTimestamp(iso, this.i18n.lang());
   }
 }
