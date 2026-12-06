@@ -198,7 +198,7 @@ export class Redemption {
       branch: [null],
       totalInvoiceAmount: ['', [Validators.required, Validators.pattern(/^\d+(?:\.\d+)?$/)]],
       totalAmountPaid: ['', [Validators.required, Validators.pattern(/^\d+(?:\.\d+)?$/)]],
-      currency: ['SAR', Validators.required],
+      currency: ['', Validators.required],
       // Derived from the two amounts below, never typed in.
       discountAmount: [{ value: '', disabled: true }],
     });
@@ -597,7 +597,7 @@ export class Redemption {
       branch: null,
       totalInvoiceAmount: '',
       totalAmountPaid: '',
-      currency: 'SAR',
+      currency: '',
       discountAmount: '',
     });
     this.offerLocations.set([]);
