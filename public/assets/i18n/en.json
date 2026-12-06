@@ -293,7 +293,13 @@
       "selectDates": "Select dates",
       "allStatuses": "All statuses",
       "allTypes": "All types",
-      "allAvailability": "All"
+      "allAvailability": "All",
+      "expirationDate": "Expiration Date",
+      "fromDate": "From date",
+      "toDate": "To date",
+      "expiresFromChip": "Expires from: {{value}}",
+      "expiresToChip": "Expires by: {{value}}",
+      "clearExpirationDate": "Clear expiration date"
     },
     "period": {
       "all": "All time",

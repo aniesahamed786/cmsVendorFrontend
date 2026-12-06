@@ -84,6 +84,24 @@
             [placeholder]="'offers.filter.availability' | translate" styleClass="offers__filter"
             panelStyleClass="offers__overlay-panel" />
         </div>
+        <div class="app-filter-group">
+          <label class="app-filter-label" for="offers-expiry-from">{{ 'offers.filter.expirationDate' | translate }}</label>
+          <div class="offers__date-range">
+            <p-datepicker inputId="offers-expiry-from" [ngModel]="expiryFrom()" (ngModelChange)="onExpiryFromChange($event)"
+              [maxDate]="expiryTo()" [readonlyInput]="true" [showIcon]="true" iconDisplay="input" dateFormat="M d, yy"
+              [placeholder]="'offers.filter.fromDate' | translate" appendTo="body" class="offers__date-field" />
+            <p-datepicker inputId="offers-expiry-to" [ngModel]="expiryTo()" (ngModelChange)="onExpiryToChange($event)"
+              [minDate]="expiryFrom()" [readonlyInput]="true" [showIcon]="true" iconDisplay="input" dateFormat="M d, yy"
+              [placeholder]="'offers.filter.toDate' | translate" appendTo="body" class="offers__date-field" />
+            @if (expiryFrom() || expiryTo()) {
+            <button type="button" class="offers__date-clear" (click)="clearExpiryRange()"
+              [attr.aria-label]="'offers.filter.clearExpirationDate' | translate"
+              [title]="'offers.filter.clearExpirationDate' | translate">
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
+            }
+          </div>
+        </div>
       </div>
       @if (activeFilterChips().length > 0) {
       <div class="app-table-active-filters">
@@ -127,6 +145,17 @@
           (ngModelChange)="availability.set($event); applyFilters()" optionLabel="label" optionValue="value"
           [showClear]="true" [placeholder]="'offers.filter.availability' | translate" styleClass="offers__filter"
           panelStyleClass="offers__overlay-panel" appendTo="body" />
+      </div>
+      <div class="app-filter-group">
+        <label class="app-filter-label" for="offers-expiry-from-mobile">{{ 'offers.filter.expirationDate' | translate }}</label>
+        <div class="offers__date-range offers__date-range--stacked">
+          <p-datepicker inputId="offers-expiry-from-mobile" [ngModel]="expiryFrom()" (ngModelChange)="onExpiryFromChange($event)"
+            [maxDate]="expiryTo()" [readonlyInput]="true" [showClear]="true" [showIcon]="true" iconDisplay="input"
+            dateFormat="M d, yy" [placeholder]="'offers.filter.fromDate' | translate" appendTo="body" [fluid]="true" />
+          <p-datepicker inputId="offers-expiry-to-mobile" [ngModel]="expiryTo()" (ngModelChange)="onExpiryToChange($event)"
+            [minDate]="expiryFrom()" [readonlyInput]="true" [showClear]="true" [showIcon]="true" iconDisplay="input"
+            dateFormat="M d, yy" [placeholder]="'offers.filter.toDate' | translate" appendTo="body" [fluid]="true" />
+        </div>
       </div>
     </app-bottom-sheet>
 

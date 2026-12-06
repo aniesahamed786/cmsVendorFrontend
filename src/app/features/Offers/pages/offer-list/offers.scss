@@ -182,6 +182,42 @@
     flex-wrap: wrap;
   }
 
+  // Expiration Date (period) filter: From + To pickers side by side, stacked in the bottom sheet.
+  &__date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &--stacked {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  // Set on the <p-datepicker> host (plain class, not styleClass) so this scoped style reaches it.
+  &__date-field {
+    width: 10.5rem;
+  }
+
+  &__date-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--field-height, 2.75rem);
+    height: var(--field-height, 2.75rem);
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--app-muted);
+    cursor: pointer;
+    border-radius: 0;
+
+    &:hover {
+      color: var(--app-text);
+      border-color: var(--app-border);
+    }
+  }
+
   &__sort {
     display: flex;
     align-items: center;

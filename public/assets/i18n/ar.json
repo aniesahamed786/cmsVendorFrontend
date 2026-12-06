@@ -293,7 +293,13 @@
       "selectDates": "اختر التواريخ",
       "allStatuses": "كل الحالات",
       "allTypes": "كل الأنواع",
-      "allAvailability": "كل أنواع العروض"
+      "allAvailability": "كل أنواع العروض",
+      "expirationDate": "تاريخ الانتهاء",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "expiresFromChip": "ينتهي من: {{value}}",
+      "expiresToChip": "ينتهي بحلول: {{value}}",
+      "clearExpirationDate": "مسح تاريخ الانتهاء"
     },
     "period": {
       "all": "كل الأوقات",

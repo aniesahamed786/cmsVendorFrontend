@@ -100,6 +100,9 @@ export interface OffersQuery {
     availability?: 'digital' | 'in-store' | 'hybrid';
     startDateFrom?: string;
     startDateTo?: string;
+    /** Expiry-date range (YYYY-MM-DD, vendor's local day) — the Offers page period filter. */
+    expiryFrom?: string;
+    expiryTo?: string;
     sortBy?: 'title' | 'discount' | 'startDate' | 'expiryDate';
     sortOrder?: 'asc' | 'desc';
 }

@@ -1,6 +1,6 @@
 import { Component, Signal, computed, signal } from '@angular/core';
 import { openRowMenu } from '../../../../shared/utils/row-menu';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PrimeUIModules } from '../../../../core/prime.import';
@@ -24,7 +24,7 @@ interface Offer {
 }
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { inject } from '@angular/core';
+import { inject, LOCALE_ID } from '@angular/core';
 import { Button } from '../../../../shared/Components/button/button';
 import { AppSearch } from '../../../../shared/Components/app-search/app-search';
 import { AppBottomSheet } from '../../../../shared/Components/app-bottom-sheet/app-bottom-sheet';
@@ -66,6 +66,7 @@ export class Offers implements OnInit {
   private readonly offerListService = inject(OfferListService);
   private readonly requestApi = inject(RequestCenterApiService);
   private readonly messageService = inject(MessageService);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly showMobileFilters = signal(false);
 
@@ -173,12 +174,16 @@ export class Offers implements OnInit {
   readonly sortField = signal<keyof Offer | null>(null);
   readonly sortOrder = signal<1 | -1>(1);
   readonly search = signal<string>('');
+  /** Period filter: offers expiring within [expiryFrom, expiryTo], same as the admin Offers list. */
+  readonly expiryFrom = signal<Date | null>(null);
+  readonly expiryTo = signal<Date | null>(null);
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
     if (this.status()) count++;
     if (this.availability()) count++;
     if (this.discountType()) count++;
+    if (this.expiryFrom() || this.expiryTo()) count++;
     return count;
   });
 
@@ -207,6 +212,22 @@ export class Offers implements OnInit {
       });
     }
 
+    const expiryFrom = this.expiryFrom();
+    if (expiryFrom) {
+      chips.push({
+        key: 'expiryFrom',
+        label: this.i18n.t('offers.filter.expiresFromChip', { value: this.formatChipDate(expiryFrom) }),
+      });
+    }
+
+    const expiryTo = this.expiryTo();
+    if (expiryTo) {
+      chips.push({
+        key: 'expiryTo',
+        label: this.i18n.t('offers.filter.expiresToChip', { value: this.formatChipDate(expiryTo) }),
+      });
+    }
+
     return chips;
   });
 
@@ -217,6 +238,10 @@ export class Offers implements OnInit {
       this.status.set(null);
     } else if (chip.key === 'availability') {
       this.availability.set(null);
+    } else if (chip.key === 'expiryFrom') {
+      this.expiryFrom.set(null);
+    } else if (chip.key === 'expiryTo') {
+      this.expiryTo.set(null);
     }
     this.applyFilters();
   }
@@ -225,7 +250,29 @@ export class Offers implements OnInit {
     this.status.set(null);
     this.availability.set(null);
     this.discountType.set(null);
+    this.expiryFrom.set(null);
+    this.expiryTo.set(null);
     this.applyFilters();
+  }
+
+  onExpiryFromChange(value: Date | null): void {
+    this.expiryFrom.set(value ?? null);
+    this.applyFilters();
+  }
+
+  onExpiryToChange(value: Date | null): void {
+    this.expiryTo.set(value ?? null);
+    this.applyFilters();
+  }
+
+  clearExpiryRange(): void {
+    this.expiryFrom.set(null);
+    this.expiryTo.set(null);
+    this.applyFilters();
+  }
+
+  private formatChipDate(date: Date): string {
+    return formatDate(date, 'MMM d, y', this.locale);
   }
 
   applyFilters(): void {
@@ -462,6 +509,9 @@ export class Offers implements OnInit {
         discountType: this.discountType() === 'Percentage' ? 'percentage' : this.discountType() ? 'fixed' : undefined,
         status: this.status() ?? undefined,
         availability: this.availability() === 'Digital' ? 'digital' : this.availability() === 'In-Store' ? 'in-store' : this.availability() ? 'hybrid' : undefined,
+        // Either side may be set alone; the backend reads YYYY-MM-DD as that whole day.
+        expiryFrom: toApiDate(this.expiryFrom()),
+        expiryTo: toApiDate(this.expiryTo()),
         sortBy: sortBy === 'title' || sortBy === 'discount' || sortBy === 'startDate' || sortBy === 'expiryDate' ? sortBy : undefined,
         sortOrder: this.sortOrder() === -1 ? 'desc' : 'asc',
       })
@@ -517,6 +567,14 @@ export class Offers implements OnInit {
     if (/^https?:\/\//i.test(path)) return path;
     return this.backendUrl + path.replace('/api/v1/media/', '/api/v1/cmsVendor/media/');
   }
+}
+
+/** The picked calendar day as YYYY-MM-DD (local parts, not toISOString, so no off-by-one around midnight). */
+function toApiDate(date: Date | null): string | undefined {
+  if (!date) return undefined;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Adds months, clamping to the month's last day (Aug 31 + 6 → Feb 28, not Mar 3). */
