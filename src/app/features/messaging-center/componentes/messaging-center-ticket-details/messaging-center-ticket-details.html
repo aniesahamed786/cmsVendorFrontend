@@ -65,7 +65,7 @@
           <span class="app-skeleton mc-details__skeleton-author"></span>
           <span class="app-skeleton mc-details__skeleton-time"></span>
         </div>
-        <span class="app-skeleton mc-details__skeleton-bubble" [class.mc-details__skeleton-bubble--outgoing]="i % 2 === 0"></span>
+        <span class="app-skeleton mc-details__skeleton-bubble" [class.mc-details__skeleton-bubble--incoming]="i % 2 === 1"></span>
       </div>
       @if (i % 2 === 0) {
       <span class="app-skeleton app-skeleton--circle mc-details__skeleton-avatar"></span>
@@ -279,7 +279,7 @@
           <span class="app-skeleton mc-details__skeleton-author"></span>
           <span class="app-skeleton mc-details__skeleton-time"></span>
         </div>
-        <span class="app-skeleton mc-details__skeleton-bubble" [class.mc-details__skeleton-bubble--outgoing]="i % 2 === 0"></span>
+        <span class="app-skeleton mc-details__skeleton-bubble" [class.mc-details__skeleton-bubble--incoming]="i % 2 === 1"></span>
       </div>
       @if (i % 2 === 0) {
       <span class="app-skeleton app-skeleton--circle mc-details__skeleton-avatar"></span>

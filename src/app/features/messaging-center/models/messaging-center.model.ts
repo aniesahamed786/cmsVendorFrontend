@@ -54,7 +54,7 @@ export interface TicketMessage {
   id: string;
   authorName: string;
   senderRole: SenderRole;
-  /** When true the bubble is right-aligned (the support agent / current user). */
+  /** When true the bubble is on the starting side of the conversation. */
   outgoing: boolean;
   /** Raw ISO date from the API; matched against `Ticket.forwardedAt` to find the forward note. */
   createdAt: string;
