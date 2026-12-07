@@ -13,10 +13,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 
-import { PrimeUIModules } from '../../../../core/prime.import';
+import { I18nService } from '../../../../shared/i18n/i18n.service';
+import { toVendorMediaUrl } from '../../../../shared/utils/media-url';
+import { OfferDetailApi } from '../../../Offers/models/offerList';
+import { OfferDetailService } from '../../../Offers/services/offer-detail.service';
 import {
-  MessageAttachment,
-  ParticipantType,
   TicketStatus,
   TicketCategory,
   SENDER_ROLE_KEYS,
@@ -26,7 +27,6 @@ import {
 import { MessagingCenterStore } from '../../services/messaging-center-store';
 import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
-import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { VendorProfileService } from '../../../Profile/pages/vendor-profile.service';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -34,7 +34,7 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 @Component({
   selector: 'app-messaging-center-ticket-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, PrimeUIModules, DialogModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, DialogModule, TranslatePipe],
   templateUrl: './messaging-center-ticket-details.html',
   styleUrl: './messaging-center-ticket-details.scss',
 })
@@ -51,6 +51,7 @@ export class MessagingCenterTicketDetails {
     minute: '2-digit',
     hour12: true,
   }));
+  private readonly offerDetails = inject(OfferDetailService);
 
   readonly ticket = this.store.selectedTicket;
   readonly messages = this.store.selectedMessages;
@@ -81,6 +82,23 @@ export class MessagingCenterTicketDetails {
     }
     return target;
   });
+  private readonly linkedOfferId = computed(() => this.ticket()?.linkedOfferId);
+  private readonly linkedOfferResult = signal<{ id: string; offer: OfferDetailApi | null } | null>(null);
+
+  readonly linkedOffer = computed(() => {
+    const result = this.linkedOfferResult();
+    if (!result || result.id !== this.linkedOfferId()) return null;
+
+    const offer = result.offer;
+    return {
+      title: this.i18n.lang() === 'ar'
+        ? offer?.offerTitleAr || offer?.offerTitle
+        : offer?.offerTitle || offer?.offerTitleAr,
+      description: offer?.description,
+      imageUrl: toVendorMediaUrl(offer?.offerImages?.image || offer?.offerImages?.imageLandscape || offer?.offerLogo),
+      unavailable: !offer,
+    };
+  });
 
   /**
    * A forwarded ticket's opening message is the admin's forward note, written at `forwardedAt`.
@@ -90,6 +108,15 @@ export class MessagingCenterTicketDetails {
   readonly openingNote = computed(() => {
     const at = this.ticket()?.forwardedAt;
     return at ? this.messages().find((m) => !m.isForwarded && m.createdAt === at) ?? null : null;
+  });
+  readonly linkedOfferMessageId = computed(() => {
+    const openingNote = this.openingNote();
+    if (openingNote) return openingNote.id;
+
+    const createdAt = this.ticket()?.createdAt;
+    return createdAt
+      ? this.messages().find((message) => !message.isForwarded && message.createdAt === createdAt)?.id
+      : undefined;
   });
   // Without a card (note not loaded yet) the carried-in history stays in the thread instead of vanishing.
   readonly threadMessages = computed(() =>
@@ -122,6 +149,18 @@ export class MessagingCenterTicketDetails {
   private lastScrollTop = 0;
 
   constructor() {
+    effect((onCleanup) => {
+      const id = this.linkedOfferId();
+      this.linkedOfferResult.set(null);
+      if (!id) return;
+
+      const subscription = this.offerDetails.getOfferDetail(id).subscribe({
+        next: (offer) => this.linkedOfferResult.set({ id, offer }),
+        error: () => this.linkedOfferResult.set({ id, offer: null }),
+      });
+      onCleanup(() => subscription.unsubscribe());
+    });
+
     // Scroll to the newest message whenever the thread changes.
     effect(() => {
       this.messages();

@@ -44,6 +44,23 @@
             </div>
             }
 
+            <div class="create-ticket__field">
+                <label class="create-ticket__label" for="ticket-linked-offer">
+                    {{ 'messaging.create.linkedOffer' | translate }}
+                </label>
+                <p-select inputId="ticket-linked-offer" class="create-ticket__control"
+                    [options]="offerOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="linkedOfferId" [loading]="offersLoading()"
+                    [disabled]="saving() || offersLoading() || offersLoadFailed()"
+                    [filter]="true" [showClear]="true"
+                    [placeholder]="'messaging.create.placeholder.linkedOffer' | translate"
+                    [emptyMessage]="'messaging.create.noOffers' | translate"
+                    panelStyleClass="create-ticket__panel"></p-select>
+                @if (offersLoadFailed()) {
+                <p class="create-ticket__error" role="status">{{ 'messaging.create.error.offersLoad' | translate }}</p>
+                }
+            </div>
+
             <!-- Row 4 -->
             <div class="create-ticket__field create-ticket__field--full">
                 <label class="create-ticket__label">{{ 'messaging.create.description' | translate }}<span
@@ -84,14 +101,17 @@
                     </p>
                     <input id="ticket-attachments" type="file" class="create-ticket__visually-hidden" multiple
                         [accept]="acceptedImages" [disabled]="saving()" [attr.aria-required]="attachmentRequired()"
-                        aria-labelledby="ticket-attachments-label" aria-describedby="ticket-attachments-help"
+                        [attr.aria-invalid]="submitted() && attachmentMissing()"
+                        aria-labelledby="ticket-attachments-label"
+                        [attr.aria-describedby]="submitted() && attachmentMissing()
+                            ? 'ticket-attachments-help ticket-attachments-error' : 'ticket-attachments-help'"
                         (change)="onFilesSelected($event)" />
                 </label>
                 @for (error of attachmentErrors(); track error) {
                 <p class="create-ticket__error" role="alert">{{ error | translate }}</p>
                 }
                 @if (submitted() && attachmentMissing()) {
-                <p class="create-ticket__error" role="alert">{{ 'messaging.create.error.attachmentRequired' | translate }}</p>
+                <p class="create-ticket__error" id="ticket-attachments-error" role="alert">{{ 'messaging.create.error.attachmentRequired' | translate }}</p>
                 }
                 @if (attachments().length) {
                 <ul class="create-ticket__file-list">
