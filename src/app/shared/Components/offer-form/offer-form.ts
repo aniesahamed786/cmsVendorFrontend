@@ -179,6 +179,12 @@ export class OfferForm {
    * `cancel` just leaves (the request-edit page); `both` shows the two (a RETURNED request).
    */
   secondaryAction = input<"draft" | "cancel" | "both">("draft");
+  /**
+   * Keep Save and Save-as-draft disabled in edit mode until the user changes something (the
+   * request-edit page: a request can't be resubmitted unchanged). Off by default, so the offer
+   * pages keep their "no changes" toast on click.
+   */
+  requireEditChanges = input<boolean>(false);
   cancelEvent = output<void>();
   minExpiryDate = signal<Date | null>(null);
   offerForm!: FormGroup;
@@ -1279,6 +1285,14 @@ export class OfferForm {
 
   isSubmitDisabled(): boolean {
     return this.isSubmitting();
+  }
+
+  /** Save / Save-as-draft only; Cancel stays on isSubmitDisabled() so it is never blocked. */
+  isSaveDisabled(): boolean {
+    return (
+      this.isSubmitDisabled() ||
+      (this.requireEditChanges() && this.actionType() === "edit" && !this.hasEditChanges())
+    );
   }
 
   hasAtLeastOneFieldFilled(): boolean {

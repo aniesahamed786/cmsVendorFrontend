@@ -30,6 +30,17 @@
     color: var(--app-muted);
   }
 
+  /* Shown when a returned cancellation is edited: saving turns it into an update */
+  &__notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    background: color-mix(in srgb, var(--app-primary) 8%, var(--app-surface));
+    border: 1px solid color-mix(in srgb, var(--app-primary) 35%, var(--app-surface));
+    color: var(--app-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
   &__card {
     display: flex;
     flex-direction: column;

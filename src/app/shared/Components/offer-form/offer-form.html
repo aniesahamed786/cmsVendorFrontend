@@ -1184,13 +1184,13 @@
         <app-cancel-button [disabled]="isSubmitDisabled()" (click)="cancelEvent.emit()" />
         }
         @if (secondaryAction() !== 'cancel') {
-        <app-button variant="outline" (click)="onSaveDraft()" [disabled]="isSubmitDisabled()"
+        <app-button variant="outline" (click)="onSaveDraft()" [disabled]="isSaveDisabled()"
           [pTooltip]="'offerForm.tooltip.saveDraft' | translate" tooltipPosition="top" tooltipStyleClass="app-tooltip"
           [life]="3000">
           {{ 'offerForm.footer.saveDraft' | translate }}
         </app-button>
         }
-        <app-button variant="primary" type="submit" icon="pi pi-check" [disabled]="isSubmitDisabled()"
+        <app-button variant="primary" type="submit" icon="pi pi-check" [disabled]="isSaveDisabled()"
           [pTooltip]="'offerForm.tooltip.submit' | translate" tooltipPosition="top" tooltipStyleClass="app-tooltip"
           [life]="3000">
           {{ buttonName() }}

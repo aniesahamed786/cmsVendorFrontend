@@ -882,10 +882,19 @@ export class RequestDetail {
   readonly canRecall = computed(
     () => this.auth.canManage('request_center') && this.status() === 'SUBMITTED',
   );
+  /**
+   * A CANCEL request only names its branch or offer; it has no fields of its own, and the backend
+   * refuses field changes on one. A *returned* CANCEL goes back through Edit & Resubmit, where
+   * saving changes turns it into an UPDATE of the same offer or branch (see
+   * RequestEdit.isCancelConversion). A submitted or draft CANCEL is not edited at all.
+   */
+  readonly isCancelRequest = computed(() => this.details()?.requestType === 'CANCEL');
   readonly canEditAndResubmit = computed(
     () =>
       this.auth.canManage('request_center') &&
-      ((this.status() === 'RETURNED' && !this.isDrafted()) || this.status() === 'SUBMITTED'),
+      (this.isCancelRequest()
+        ? this.status() === 'RETURNED' && !this.isDrafted()
+        : (this.status() === 'RETURNED' && !this.isDrafted()) || this.status() === 'SUBMITTED'),
   );
   readonly canCancel = computed(
     () => this.auth.canManage('request_center') && this.status() === 'RETURNED',
@@ -898,6 +907,8 @@ export class RequestDetail {
    */
   readonly canEdit = computed(() => {
     if (!this.auth.canManage('request_center')) return false;
+    // Only a returned CANCEL is editable, and editing it makes it an UPDATE — see isCancelRequest.
+    if (this.isCancelRequest()) return this.status() === 'RETURNED';
     const status = this.status();
     return status === 'DRAFT' || status === 'SUBMITTED' || status === 'RETURNED';
   });

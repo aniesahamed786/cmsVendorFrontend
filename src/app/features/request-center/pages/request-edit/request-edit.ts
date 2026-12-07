@@ -126,7 +126,11 @@ export class RequestEdit {
           // A request the admin has already decided on cannot be edited (the backend rejects
           // it too) — send the vendor back to the read-only view rather than showing a form
           // whose save is guaranteed to fail.
-          if (!EDITABLE_REQUEST_STATUSES.includes(details.status)) {
+          // A CANCEL request has no fields of its own. Only a RETURNED one is edited here, and
+          // editing it turns it into an UPDATE (see isCancelConversion); any other CANCEL goes
+          // back to the detail page, e.g. when this URL is opened directly.
+          const cancelNotReturned = details.requestType === 'CANCEL' && details.status !== 'RETURNED';
+          if (!EDITABLE_REQUEST_STATUSES.includes(details.status) || cancelNotReturned) {
             this.goBack();
             return;
           }
@@ -185,6 +189,14 @@ onBranchSave(event: BranchFormSubmit, asDraft = false): void {
   /** Only a RETURNED request offers "Save as draft" alongside cancel and resubmit. */
   readonly isReturned = computed(() => this.details()?.status === 'RETURNED');
 
+  /**
+   * A returned CANCEL being edited. A cancellation cannot carry field changes (the backend refuses
+   * them), so saving edits turns the request into an UPDATE of the same offer or branch: once
+   * approved, it keeps running with the changes instead of being cancelled. Resubmitting without
+   * edits stays on the detail page's Resubmit, which keeps it a cancellation.
+   */
+  readonly isCancelConversion = computed(() => this.details()?.requestType === 'CANCEL');
+
   readonly isResubmission = computed(() => {
     const status = this.details()?.status;
     return status === 'RETURNED' || status === 'SUBMITTED';
@@ -218,13 +230,20 @@ onBranchSave(event: BranchFormSubmit, asDraft = false): void {
     const details = this.details();
     if (!details) return;
  
+    const converting = this.isCancelConversion();
     if (Object.keys(edits).length === 0) {
-      this.toast('info', 'requestCenter.edit.noChangesSummary', 'requestCenter.edit.noChangesDetail');
+      this.toast(
+        'info',
+        'requestCenter.edit.noChangesSummary',
+        converting ? 'requestCenter.edit.cancelNoChangesDetail' : 'requestCenter.edit.noChangesDetail',
+      );
       return;
     }
- 
+
+    // A converted CANCEL is saved as the UPDATE it becomes (its own requestData is always empty).
+    const requestType = converting ? 'UPDATE' : details.requestType;
     const requestData = mergeRequestData(
-      details.requestType,
+      requestType,
       details.requestData ?? {},
       formData,
     );
@@ -238,6 +257,7 @@ onBranchSave(event: BranchFormSubmit, asDraft = false): void {
     this.api
       .update(this.requestId, {
         title: title || details.title,
+        ...(converting ? { requestType: 'UPDATE' as const } : {}),
         requestData,
         ...(asDraft ? { actionType: 'DRAFT' as const } : isResubmit ? { actionType: 'SUBMIT' as const } : {}),
       })

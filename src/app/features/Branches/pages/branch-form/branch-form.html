@@ -14,13 +14,13 @@
       <app-cancel-button [disabled]="isSubmitDisabled()" (click)="cancelEvent.emit()" />
       }
       @if (secondaryAction() !== 'cancel') {
-      <app-button type="button" variant="outline" (click)="onSaveDraft()" [disabled]="isSubmitDisabled()" [loading]="saving()"
+      <app-button type="button" variant="outline" (click)="onSaveDraft()" [disabled]="isSaveDisabled()" [loading]="saving()"
         [pTooltip]="'branchForm.tooltip.saveDraft' | translate" tooltipPosition="top" tooltipStyleClass="app-tooltip"
         [life]="3000">
         {{ 'branchForm.footer.saveDraft' | translate }}
       </app-button>
       }
-      <app-button type="submit" variant="primary" icon="pi pi-plus" [disabled]="isSubmitDisabled()" [loading]="saving()"
+      <app-button type="submit" variant="primary" icon="pi pi-plus" [disabled]="isSaveDisabled()" [loading]="saving()"
         [pTooltip]="'branchForm.tooltip.submit' | translate" tooltipPosition="top" tooltipStyleClass="app-tooltip"
         [life]="3000">
         {{ buttonName() }}

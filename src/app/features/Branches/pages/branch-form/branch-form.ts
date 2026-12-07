@@ -131,6 +131,11 @@ export class BranchForm {
   showBackNav = input<boolean>(true);
   
   secondaryAction = input<'draft' | 'cancel' | 'both'>('draft');
+  /**
+   * Keep Save and Save-as-draft disabled in edit mode until the user changes something (the
+   * request-edit page: a request can't be resubmitted unchanged). Off by default.
+   */
+  requireEditChanges = input<boolean>(false);
  
   submitBranchFormEvent = output<BranchFormSubmit>();
   saveDraftEvent = output<BranchFormSubmit>();
@@ -283,6 +288,11 @@ export class BranchForm {
 
   isSubmitDisabled(): boolean {
     return this.isLoading() || this.resolvingCoordinates() || this.saving();
+  }
+
+  /** Save / Save-as-draft only; Cancel stays on isSubmitDisabled() so it is never blocked. */
+  isSaveDisabled(): boolean {
+    return this.isSubmitDisabled() || (this.requireEditChanges() && this.isEditMode && !this.hasEditChanges());
   }
 
   hasAtLeastOneFieldFilled(): boolean {

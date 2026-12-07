@@ -679,7 +679,9 @@
       "noChangesDetail": "Change at least one field before saving.",
       "failedSummary": "Could not update request",
       "failedDetail": "Something went wrong while saving this request. Please try again.",
-      "unsupported": "This request type cannot be edited yet."
+      "unsupported": "This request type cannot be edited yet.",
+      "cancelToUpdateNotice": "This is a cancellation request. Saving your changes turns it into an update request: once the admin approves it, the offer or branch stays active with these changes instead of being cancelled. To withdraw the cancellation instead, go back and choose Cancel Request.",
+      "cancelNoChangesDetail": "Change at least one field to turn this cancellation into an update request."
     }
   },
   "common": {
