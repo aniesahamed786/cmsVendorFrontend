@@ -90,7 +90,7 @@
               }
             </div>
           </div>
-          <time class="mc-details__forward-time" [attr.datetime]="msg.createdAt"><bdi>{{ formatForwardedTime(msg.createdAt) }}</bdi></time>
+          <time class="mc-details__forward-time" [attr.datetime]="msg.createdAt"><bdi>{{ formatMessageDate(msg.createdAt) }}</bdi></time>
         </header>
         <div class="mc-details__forward-body">
           @if (showForwardNote()) {

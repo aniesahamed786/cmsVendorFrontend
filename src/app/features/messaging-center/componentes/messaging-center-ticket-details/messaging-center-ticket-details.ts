@@ -30,12 +30,6 @@ import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { VendorProfileService } from '../../../Profile/pages/vendor-profile.service';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const MESSAGE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
-  numberingSystem: 'latn',
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-};
 
 @Component({
   selector: 'app-messaging-center-ticket-details',
@@ -48,15 +42,15 @@ export class MessagingCenterTicketDetails {
   readonly store = inject(MessagingCenterStore);
   private readonly i18n = inject(I18nService);
   private readonly messageDateFormatter = computed(() => new Intl.DateTimeFormat(this.i18n.locale(), {
-    ...MESSAGE_TIME_OPTIONS,
     calendar: 'gregory',
+    numberingSystem: 'latn',
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
   }));
-  private readonly messageTimeFormatter = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.locale(), MESSAGE_TIME_OPTIONS),
-  );
 
   readonly ticket = this.store.selectedTicket;
   readonly messages = this.store.selectedMessages;
@@ -164,11 +158,6 @@ export class MessagingCenterTicketDetails {
   formatMessageDate(value: string): string {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '—' : this.messageDateFormatter().format(date);
-  }
-
-  formatForwardedTime(value: string): string {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? '—' : this.messageTimeFormatter().format(date);
   }
 
   forwardedParticipant(name: string | null | undefined, role: string): string {
