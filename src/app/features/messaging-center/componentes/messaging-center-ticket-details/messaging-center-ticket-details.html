@@ -78,46 +78,57 @@
     @if (msg.id === openingNote()?.id) {
     <!-- Forward card: the admin's forward note with the original user conversation quoted inside -->
     <div class="mc-details__message mc-details__message--incoming mc-details__message--forward">
-      <div class="mc-details__avatar">
-        <i class="pi pi-user"></i>
-      </div>
-      <div class="mc-details__forward">
-        <div class="mc-details__forward-head">
-          <i class="pi pi-send" aria-hidden="true"></i>
-          <span>{{ 'messaging.details.forwardedBy' | translate }} <strong><bdi>{{ forwardedParticipant(t.createdBy.name, t.createdBy.role) }}</bdi></strong></span>
-          <span class="mc-details__forward-time"><bdi>{{ formatForwardedTime(msg.createdAt) }}</bdi></span>
-        </div>
-        <div class="mc-details__forward-body">
-          <span class="mc-details__forward-muted">{{ 'messaging.details.forwardTo' | translate: { name: targetLabel() } }}</span>
-          <div class="mc-details__forward-quote">
-            @if (showForwardNote()) {
-            <p class="mc-details__bubble-text mc-details__forward-note">{{ msg.body }}</p>
-            }
-            @if (forwardedMessages().length) {
-            <span class="mc-details__forward-muted">---------- {{ 'messaging.details.forwardedConversation' | translate }} ----------</span>
-            @for (orig of forwardedMessages(); track orig.id) {
-            <div class="mc-details__forward-message">
-              <span>{{ 'messaging.details.forwardFrom' | translate: { name: forwardedParticipant(orig.authorName, orig.senderRole) } }}</span>
-              <span>{{ 'messaging.details.forwardSent' | translate: { date: formatMessageDate(orig.createdAt) } }}</span>
-              @if (orig.body) {
-              <p class="mc-details__bubble-text mc-details__forward-text">{{ orig.body }}</p>
-              }
-              @if (orig.attachments?.length) {
-              <div class="mc-details__attachments">
-                @for (file of orig.attachments; track file.name) {
-                <a class="mc-details__file-chip" (click)="openPreview(file.url)">
-                  <i class="pi pi-paperclip"></i>
-                  <span>{{ file.name }}</span>
-                </a>
-                }
-              </div>
+      <article class="mc-details__forward">
+        <header class="mc-details__forward-head">
+          <span class="mc-details__forward-icon"><i class="pi pi-send" aria-hidden="true"></i></span>
+          <div class="mc-details__forward-heading">
+            <h3>{{ 'messaging.details.forwardedTicket' | translate }}</h3>
+            <div class="mc-details__forward-meta">
+              <span>{{ 'messaging.details.forwardedBy' | translate }} <strong><bdi>{{ forwardedParticipant(t.createdBy.name, t.createdBy.role) }}</bdi></strong></span>
+              @if (targetLabel(); as target) {
+              <span>{{ 'messaging.details.forwardTo' | translate: { name: target } }}</span>
               }
             </div>
-            }
-            }
           </div>
+          <time class="mc-details__forward-time" [attr.datetime]="msg.createdAt"><bdi>{{ formatForwardedTime(msg.createdAt) }}</bdi></time>
+        </header>
+        <div class="mc-details__forward-body">
+          @if (showForwardNote()) {
+          <section class="mc-details__forward-note">
+            <h4>{{ 'messaging.details.forwardNote' | translate }}</h4>
+            <p class="mc-details__bubble-text"><bdi>{{ msg.body }}</bdi></p>
+          </section>
+          }
+          @if (forwardedMessages().length) {
+          <section class="mc-details__forward-history">
+            <h4>{{ 'messaging.details.forwardedConversation' | translate }}</h4>
+            <ol class="mc-details__forward-messages" role="list">
+              @for (orig of forwardedMessages(); track orig.id) {
+              <li class="mc-details__forward-message">
+                <div class="mc-details__forward-message-head">
+                  <strong><bdi>{{ forwardedParticipant(orig.authorName, orig.senderRole) }}</bdi></strong>
+                  <time [attr.datetime]="orig.createdAt"><bdi>{{ formatMessageDate(orig.createdAt) }}</bdi></time>
+                </div>
+                @if (orig.body) {
+                <p class="mc-details__bubble-text"><bdi>{{ orig.body }}</bdi></p>
+                }
+                @if (orig.attachments?.length) {
+                <div class="mc-details__forward-files">
+                  @for (file of orig.attachments; track file.name) {
+                  <a class="mc-details__file-chip" (click)="openPreview(file.url)">
+                    <i class="pi pi-paperclip" aria-hidden="true"></i>
+                    <span dir="auto">{{ file.name }}</span>
+                  </a>
+                  }
+                </div>
+                }
+              </li>
+              }
+            </ol>
+          </section>
+          }
         </div>
-      </div>
+      </article>
     </div>
     } @else {
     <div class="mc-details__message" [class.mc-details__message--outgoing]="msg.outgoing"
