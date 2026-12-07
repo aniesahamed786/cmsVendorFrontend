@@ -166,18 +166,6 @@ export class MessagingCenterTicketDetails {
     return key ? this.i18n.t(key) : label;
   }
 
-  statusBadgeClass(status: string): string {
-    switch (status) {
-      case 'In Progress':
-        return 'mc-details__badge--progress';
-      case 'Closed':
-        return 'mc-details__badge--closed';
-      case 'New':
-      default:
-        return 'mc-details__badge--new';
-    }
-  }
-
   statusKey(status: TicketStatus): string {
     return TICKET_STATUS_KEYS[status];
   }

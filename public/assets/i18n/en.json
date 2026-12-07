@@ -1499,7 +1499,7 @@
       "sending": "Sending…",
       "forwardedTicket": "Forwarded ticket",
       "forwardedBy": "Forwarded by",
-      "forwardTo": "To: {{name}}",
+      "forwardTo": "to {{name}}",
       "forwardNote": "Forwarding note",
       "forwardedConversation": "Original conversation",
       "ticketClosedNotice": "This ticket is closed. No further replies or changes can be made.",

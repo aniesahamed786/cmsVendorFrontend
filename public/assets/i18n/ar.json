@@ -1501,7 +1501,7 @@
       "sending": "جارٍ الإرسال...",
       "forwardedTicket": "تذكرة مُعاد توجيهها",
       "forwardedBy": "أُعيد توجيهها بواسطة",
-      "forwardTo": "إلى: {{name}}",
+      "forwardTo": "إلى {{name}}",
       "forwardNote": "ملاحظة التوجيه",
       "forwardedConversation": "المحادثة الأصلية",
       "ticketClosedNotice": "تم إغلاق هذه التذكرة. لا يمكن إجراء أي تعديلات أو إضافة ردود جديدة.",
