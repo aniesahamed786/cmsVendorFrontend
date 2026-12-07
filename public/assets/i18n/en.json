@@ -434,7 +434,7 @@
       "view": "View Request",
       "recall": "Recall Request",
       "cancel": "Cancel Request",
-      "discard": "Discard Request",
+      "discard": "Discard Draft",
       "resubmit": "Resubmit",
       "editAndResubmit": "Edit & Resubmit"
     },
