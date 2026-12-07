@@ -3,6 +3,7 @@ import { CommonModule, DOCUMENT } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { MobilePreview } from '../../../../shared/Components/mobile-preview/mobile-preview';
 import { resolveStoredImageUrl } from '../../../../shared/utils/resolve-stored-image-url';
+import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
 import { environment } from '../../../../../environments/environment';
 import { mapOfferModeToFormMode } from '../../models/createOffer';
@@ -23,7 +24,7 @@ export class PreviewOfferDetails implements OnChanges {
   offerImageFailed = false;
   readonly backendUrl = environment.backendUrl;
 
-  @Input() language: 'en' | 'ar' = 'en';
+  @Input() language = inject(I18nService).lang();
   activeTab: 'avail' | 'contact' | 'feedback' = 'avail';
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -1,5 +1,6 @@
-import { Component, input, model } from '@angular/core';
+import { Component, inject, input, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
@@ -10,7 +11,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 })
 export class MobilePreview {
   loading = input<boolean>(false);
-  language = model<'en' | 'ar'>('en');
+  language = model(inject(I18nService).lang());
   activeNav = input<'home' | 'near-you' | 'search' | 'profile'>('home');
   showStatusBar = input<boolean>(true);
   showTopBar = input<boolean>(true);

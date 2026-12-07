@@ -5,10 +5,11 @@ import {
   OnChanges,
   SimpleChanges,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { resolveAssetUrl } from '../../../../shared/utils/resolve-asset-url';
-import { PrimeUIModules } from '../../../../core/prime.import';
+import { I18nService } from '../../../../shared/i18n/i18n.service';
 import { TranslatePipe } from '../../../../shared/i18n/translate.pipe';
 import { VendorSocialLink } from '../../../vendors/models/createNewVendor';
 import { MobilePreview } from '../../../../shared/Components/mobile-preview/mobile-preview';
@@ -16,12 +17,13 @@ import { MobilePreview } from '../../../../shared/Components/mobile-preview/mobi
 @Component({
   selector: 'app-vendor-preview',
   standalone: true,
-  imports: [CommonModule, PrimeUIModules, TranslatePipe, MobilePreview],
+  imports: [CommonModule, TranslatePipe, MobilePreview],
   templateUrl: './vendor-preview.html',
   styleUrl: './vendor-preview.scss',
 })
 export class VendorPreview implements OnChanges {
   private readonly document = inject(DOCUMENT);
+  private readonly i18n = inject(I18nService);
 
   @Input() loading = false;
   @Input() isDialog = false;
@@ -38,7 +40,7 @@ export class VendorPreview implements OnChanges {
   @Input() locations: any[] = [];
   @Input() socialLinks: (string | VendorSocialLink)[] = [];
 
-  language = signal<'en' | 'ar'>('en');
+  readonly language = linkedSignal(() => this.i18n.lang());
   bannerImageFailed = signal(false);
   logoImageFailed = signal(false);
 
