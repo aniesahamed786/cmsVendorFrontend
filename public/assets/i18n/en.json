@@ -1959,7 +1959,7 @@
         "branchesRequired": "Select at least one branch.",
         "categoriesRequired": "Select at least one category."
       },
-      "passwordNotice": "No password is set here. The account starts on the shared default password, which the holder changes from Profile Settings.",
+      "passwordNotice": "No password is set here. A randomly generated password will be sent to your registered email address.",
       "cancel": "Cancel",
       "submit": "Create Account",
       "save": "Save Changes"
