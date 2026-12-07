@@ -156,9 +156,11 @@ describe('MessagingCenterTicketDetails linked offers', () => {
 
     const forward = fixture.nativeElement.querySelector('.mc-details__forward');
     expect(forward.querySelector('.mc-details__linked-offer').textContent).toContain('Test Offer');
+    expect(forward.querySelector('.mc-details__forward-note .mc-details__bubble-text > bdi')?.textContent)
+      .toBe('Please review this offer.');
     const original = forward.querySelectorAll('.mc-details__forward-message');
     expect(original).toHaveLength(1);
     expect(original[0].querySelector('time').getAttribute('datetime')).toBe(createdAt);
-    expect(original[0].textContent).toContain(message.text);
+    expect(original[0].querySelector('.mc-details__bubble-text > bdi')?.textContent).toBe(message.text);
   });
 });

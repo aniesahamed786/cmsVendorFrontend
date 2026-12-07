@@ -120,7 +120,7 @@
           @if (showForwardNote()) {
           <section class="mc-details__forward-note">
             <h4>{{ 'messaging.details.forwardNote' | translate }}</h4>
-            <p class="mc-details__bubble-text" dir="auto">{{ msg.body }}</p>
+            <p class="mc-details__bubble-text"><bdi>{{ msg.body }}</bdi></p>
           </section>
           }
           @if (forwardedMessages().length) {
@@ -134,7 +134,7 @@
                   <time [attr.datetime]="orig.createdAt"><bdi>{{ formatMessageDate(orig.createdAt) }}</bdi></time>
                 </div>
                 @if (orig.body) {
-                <p class="mc-details__bubble-text" dir="auto">{{ orig.body }}</p>
+                <p class="mc-details__bubble-text"><bdi>{{ orig.body }}</bdi></p>
                 }
                 @if (orig.attachments?.length) {
                 <div class="mc-details__forward-files">
