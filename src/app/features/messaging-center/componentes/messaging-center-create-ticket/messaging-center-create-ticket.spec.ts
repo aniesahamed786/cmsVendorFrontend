@@ -38,6 +38,35 @@ describe('MessagingCenterCreateTicket attachments', () => {
     fixture.detectChanges();
   }
 
+  it('requires an image for Technical tickets and includes the selected offer when submitted', () => {
+    const component = fixture.componentInstance;
+    const submit = vi.fn();
+    component.submitTicket.subscribe(submit);
+    component.title.set('Offer problem');
+    component.description.set('The offer does not load.');
+    component.linkedOfferId.set('offer-id');
+    component.onTicketTypeChange('Technical');
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(submit).not.toHaveBeenCalled();
+    expect(fileInput.getAttribute('aria-required')).toBe('true');
+    expect(fileInput.getAttribute('aria-invalid')).toBe('true');
+
+    const screenshot = new File(['image'], 'screen.png', { type: 'image/png' });
+    selectFiles(screenshot);
+    component.onSubmit();
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({
+      linkedOfferId: 'offer-id',
+      attachments: [screenshot],
+    }));
+
+    component.removeAttachment(component.attachments()[0]);
+    component.onTicketTypeChange('VendorIssue');
+    component.onSubmit();
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+
   it('previews images from separate selections and excludes removed images from the ticket', () => {
     const screenshot = new File(['image'], 'screen.png', { type: 'image/png' });
     const photo = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' });

@@ -1505,7 +1505,9 @@
       "forwardNote": "ملاحظة التوجيه",
       "forwardedConversation": "المحادثة الأصلية",
       "ticketClosedNotice": "تم إغلاق هذه التذكرة. لا يمكن إجراء أي تعديلات أو إضافة ردود جديدة.",
-      "fileInvalid": "لم يتم إرفاق بعض الملفات. يُسمح فقط بالصور بحد أقصى 10 ميجابايت."
+      "fileInvalid": "لم يتم إرفاق بعض الملفات. يُسمح فقط بالصور بحد أقصى 10 ميجابايت.",
+      "offerLinked": "العرض المرتبط",
+      "linkedOfferUnavailable": "تفاصيل العرض غير متاحة."
     },
     "create": {
       "back": "العودة إلى مركز الرسائل",
@@ -1515,6 +1517,8 @@
       "ticketTitle": "عنوان التذكرة",
       "ticketType": "نوع التذكرة",
       "category": "الفئة",
+      "linkedOffer": "ربط عرض (اختياري)",
+      "noOffers": "لا توجد عروض متاحة",
       "linkedItem": "العرض المرتبط",
       "description": "وصف التذكرة",
       "attachments": "المرفقات",
@@ -1523,6 +1527,7 @@
         "title": "أدخل عنواناً مختصراً للتذكرة",
         "ticketType": "اختر نوع التذكرة",
         "category": "اختر الفئة",
+        "linkedOffer": "اختر عرضًا",
         "linkedItem": "ابحث عن عرض أو بائع أو قسم في التطبيق...",
         "description": "أدخل الرسالة الأساسية أو وصف المشكلة..."
       },
@@ -1537,7 +1542,8 @@
         "ticketTypeRequired": "نوع التذكرة مطلوب",
         "categoryRequired": "الفئة مطلوبة للاقتراح",
         "descriptionRequired": "وصف التذكرة مطلوب",
-        "attachmentRequired": "أرفق صورة واحدة على الأقل للتذكرة التقنية.",
+        "offersLoad": "تعذر تحميل عروضك.",
+        "attachmentRequired": "أرفق صورة واحدة على الأقل",
         "attachmentType": "اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.",
         "attachmentSize": "يجب ألا يتجاوز حجم كل صورة 10 ميغابايت.",
         "attachmentLimit": "يمكنك إرفاق 5 صور كحد أقصى. أزل صورة لإضافة أخرى."

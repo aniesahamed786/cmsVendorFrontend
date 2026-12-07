@@ -83,6 +83,8 @@ export interface Ticket {
   target: string;
   targetId?: string;
   updatedBy: { name: string; role: ParticipantType };
+  /** Raw ISO date used to identify the ticket's opening message. */
+  createdAt?: string;
   createdDate: string;
   lastUpdated: string;
   preview: string;
@@ -95,6 +97,7 @@ export interface Ticket {
   order: number;
   /** Set only on tickets an admin forwarded from a user ticket. */
   forwardedAt?: string | null;
+  linkedOfferId?: string;
 }
 
 export interface SelectOption {
@@ -114,5 +117,6 @@ export interface CreateTicketForm {
   ticketType: TicketCategory | null;
   categoryId: string | null;
   description: string;
+  linkedOfferId?: string | null;
   attachments?: File[];
 }

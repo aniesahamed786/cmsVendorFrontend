@@ -1503,7 +1503,9 @@
       "forwardNote": "Forwarding note",
       "forwardedConversation": "Original conversation",
       "ticketClosedNotice": "This ticket is closed. No further replies or changes can be made.",
-      "fileInvalid": "Some files were not attached. Only images up to 10 MB are allowed."
+      "fileInvalid": "Some files were not attached. Only images up to 10 MB are allowed.",
+      "offerLinked": "Offer linked",
+      "linkedOfferUnavailable": "Offer details unavailable."
     },
     "create": {
       "back": "Back to Message Center",
@@ -1513,6 +1515,8 @@
       "ticketTitle": "Ticket Title",
       "ticketType": "Ticket Type",
       "category": "Category",
+      "linkedOffer": "Link an offer (optional)",
+      "noOffers": "No offers available",
       "linkedItem": "Linked Item",
       "description": "Ticket Description",
       "attachments": "File Attachments",
@@ -1521,6 +1525,7 @@
         "title": "Enter a short subject line for the ticket",
         "ticketType": "Select a ticket type",
         "category": "Select a category",
+        "linkedOffer": "Select an offer",
         "linkedItem": "Search for offer, vendor, or app section...",
         "description": "Enter the main message or issue description..."
       },
@@ -1535,6 +1540,7 @@
         "ticketTypeRequired": "Ticket type is required",
         "categoryRequired": "Category is required for a suggestion",
         "descriptionRequired": "Ticket description is required",
+        "offersLoad": "Could not load your offers.",
         "attachmentRequired": "Attach at least one image for a technical ticket.",
         "attachmentType": "Choose a JPG, PNG, WebP or GIF image.",
         "attachmentSize": "Each image must be 10 MB or smaller.",

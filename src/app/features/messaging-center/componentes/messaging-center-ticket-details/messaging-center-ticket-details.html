@@ -1,3 +1,24 @@
+<ng-template #linkedOfferCard>
+  @if (linkedOffer(); as offer) {
+  <div class="mc-details__linked-offer">
+    @if (offer.imageUrl) {
+    <img class="mc-details__linked-offer-image" [src]="offer.imageUrl" alt="" />
+    }
+    <div class="mc-details__linked-offer-copy">
+      <span class="mc-details__linked-offer-label">{{ 'messaging.details.offerLinked' | translate }}</span>
+      @if (offer.title) {
+      <strong class="mc-details__linked-offer-title" dir="auto">{{ offer.title }}</strong>
+      }
+      @if (offer.unavailable) {
+      <p class="mc-details__linked-offer-desc">{{ 'messaging.details.linkedOfferUnavailable' | translate }}</p>
+      } @else if (offer.description) {
+      <p class="mc-details__linked-offer-desc" dir="auto">{{ offer.description }}</p>
+      }
+    </div>
+  </div>
+  }
+</ng-template>
+
 @if (ticket(); as t) {
 <div class="mc-details" [class.mc-details--collapsed]="isHeaderCollapsed()">
   <!-- Header -->
@@ -69,6 +90,9 @@
     </div>
     }
     } @else {
+    @if (!linkedOfferMessageId()) {
+    <ng-container [ngTemplateOutlet]="linkedOfferCard"></ng-container>
+    }
 
     @for (msg of threadMessages(); track msg.id) {
     @if (msg.id === openingNote()?.id) {
@@ -90,6 +114,9 @@
           <time class="mc-details__forward-time" [attr.datetime]="msg.createdAt"><bdi>{{ formatMessageDate(msg.createdAt) }}</bdi></time>
         </header>
         <div class="mc-details__forward-body">
+          @if (msg.id === linkedOfferMessageId()) {
+          <ng-container [ngTemplateOutlet]="linkedOfferCard"></ng-container>
+          }
           @if (showForwardNote()) {
           <section class="mc-details__forward-note">
             <h4>{{ 'messaging.details.forwardNote' | translate }}</h4>
@@ -156,6 +183,9 @@
 
         <div class="mc-details__bubble" [class.mc-details__bubble--outgoing]="msg.outgoing"
           [class.mc-details__bubble--incoming]="!msg.outgoing" [class.mc-details__bubble--note]="msg.isInternalNote">
+          @if (msg.id === linkedOfferMessageId()) {
+          <ng-container [ngTemplateOutlet]="linkedOfferCard"></ng-container>
+          }
           @if (msg.body) {
           <p class="mc-details__bubble-text">{{ msg.body }}</p>
           }
@@ -299,3 +329,4 @@
     }
   </div>
 </p-dialog>
+

@@ -291,6 +291,11 @@ export class MessagingCenterStore {
       if (vendorId) formData.append('vendorId', vendorId);
     }
 
+    if (form.linkedOfferId) {
+      formData.append('linkedItem', form.linkedOfferId);
+      formData.append('linkedItemType', 'offer');
+    }
+
     if (form.attachments?.length) {
       form.attachments.forEach((file) => {
         formData.append('attachment_file', file);
@@ -477,6 +482,9 @@ export class MessagingCenterStore {
     const count = Number(ticket.unreadCount_user) || 0;
     const unreadCount = isCurrentlySelected ? 0 : count;
     const unread = unreadCount > 0;
+    const linkedItem = typeof ticket.linkedItem === 'string'
+      ? ticket.linkedItem
+      : ticket.linkedItem?.$oid;
 
     return {
       id: ticket.id,
@@ -498,6 +506,7 @@ export class MessagingCenterStore {
         name: ticket.updatedBy,
         role: 'Admin',
       },
+      createdAt: ticket.createdAt,
       createdDate: this.formatApiDate(ticket.createdAt),
       lastUpdated: this.formatApiDate(ticket.updatedAt),
       lastActivityAt: ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt || '',
@@ -505,6 +514,9 @@ export class MessagingCenterStore {
       unreadCount,
       order: index + 1,
       forwardedAt: ticket.forwardedAt ?? null,
+      linkedOfferId: ticket.linkedItemType === 'offer' && typeof linkedItem === 'string'
+        ? linkedItem.trim() || undefined
+        : undefined,
     };
   }
 
@@ -545,20 +557,24 @@ export class MessagingCenterStore {
   }
 
   private loadTicketMessages(ticketId: string): void {
-    const selected = this.selectedTicketId();
-    this.isLoadingMessages.set(!selected || !this.messagesRecord()[selected]);
+    const ticket = this.selectedTicket();
+    if (!ticket || ticket.reference !== ticketId) return;
+
+    const isCurrentTicket = () => this.selectedTicketId() === ticket.id;
+    this.isLoadingMessages.set(!this.messagesRecord()[ticket.id]);
     this.getTicketMessages(ticketId)
-      .pipe(finalize(() => this.isLoadingMessages.set(false)))
+      .pipe(finalize(() => {
+        if (isCurrentTicket()) this.isLoadingMessages.set(false);
+      }))
       .subscribe({
         next: (response) => {
-          const selectedId = this.selectedTicketId();
-          if (!selectedId) return;
+          if (!isCurrentTicket()) return;
           const messages = response.data.map((message: any) =>
             this.mapTicketMessage(message),
           );
           this.messagesRecord.update((records) => ({
             ...records,
-            [selectedId]: messages,
+            [ticket.id]: messages,
           }));
         },
         error: (error) => {

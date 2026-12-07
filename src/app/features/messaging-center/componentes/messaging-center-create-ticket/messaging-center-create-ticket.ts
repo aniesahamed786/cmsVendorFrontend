@@ -41,6 +41,9 @@ export class MessagingCenterCreateTicket implements OnDestroy {
   readonly vendorOptions = input<SelectOption[]>([]);
   readonly ticketTypeOptions = input<SelectOption[]>([]);
   readonly categoryOptions = input<SelectOption[]>([]);
+  readonly offerOptions = input<SelectOption[]>([]);
+  readonly offersLoading = input(false);
+  readonly offersLoadFailed = input(false);
   readonly categoriesLoading = input<boolean>(false);
   readonly saving = input<boolean>(false);
 
@@ -53,6 +56,7 @@ export class MessagingCenterCreateTicket implements OnDestroy {
   readonly title = signal<string>('');
   readonly ticketType = signal<TicketCategory | null>(null);
   readonly categoryId = signal<string | null>(null);
+  readonly linkedOfferId = signal<string | null>(null);
   readonly description = signal<string>('');
 
   readonly attachments = signal<TicketAttachment[]>([]);
@@ -92,6 +96,7 @@ export class MessagingCenterCreateTicket implements OnDestroy {
     title: this.title(),
     ticketType: this.ticketType(),
     categoryId: this.showCategory() ? this.categoryId() : null,
+    linkedOfferId: this.linkedOfferId(),
     description: this.description(),
     attachments: this.attachments().map(({ file }) => file),
   }));
